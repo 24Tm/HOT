@@ -22,7 +22,7 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-extrabold text-white">الادخار والتمويل العقاري</h1>
-                    <p class="text-[11px] text-slate-400">متابعة المدخرات وأقساط العقار</p>
+                    <p class="text-[11px] text-slate-400">متابعة المدخرات ومراحل سداد العقار</p>
                 </div>
             </div>
             <div id="salary-countdown" class="bg-emerald-500/10 text-emerald-400 text-xs px-3 py-1.5 rounded-full font-bold border border-emerald-500/20 flex items-center gap-1.5">
@@ -57,13 +57,14 @@
                     <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
                         <span>🏠</span> التمويل العقاري (90 شهراً)
                     </h2>
-                    <p class="text-xs text-slate-400">القسط الشهري: 5,067.22 ر.س • الإجمالي: 456,049.80 ر.س</p>
+                    <p class="text-xs text-slate-400">القسط: 5,067.22 ر.س • الإجمالي: 456,049.80 ر.س</p>
                 </div>
                 <span id="mortgage-status-badge" class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
                     بانتظار أول قسط
                 </span>
             </div>
 
+            <!-- ملخص الأرقام -->
             <div class="grid grid-cols-3 gap-2.5 text-center">
                 <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
                     <div class="text-[11px] text-slate-400 mb-1">المدفوع</div>
@@ -74,47 +75,43 @@
                     <div id="mortgage-remaining" class="text-sm font-extrabold text-amber-300">456,049.80</div>
                 </div>
                 <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
-                    <div class="text-[11px] text-slate-400 mb-1">الأشهر المتبقية</div>
+                    <div class="text-[11px] text-slate-400 mb-1">المتبقي (أشهر)</div>
                     <div id="mortgage-months-left" class="text-sm font-extrabold text-white">90 / 90</div>
                 </div>
             </div>
 
-            <div>
-                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden p-0.5 mb-1.5">
-                    <div id="mortgage-progress-bar" class="bg-sky-500 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+            <!-- الفكرة رقم 2: تقسيم الـ 90 شهراً إلى 5 مراحل (18 شهراً لكل مرحلة) -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-slate-200">🎯 مراحل الإنجاز (5 محطات)</span>
+                    <span id="mortgage-progress-text" class="text-sky-400 font-bold">0.0% مسدد</span>
                 </div>
-                <div class="flex justify-between text-[11px] text-slate-400 font-bold">
-                    <span id="mortgage-progress-text">0.0% مسدد</span>
+                <div id="milestones-container" class="space-y-2">
+                    <!-- يتم التوليد تلقائياً عبر JavaScript -->
+                </div>
+                <div class="text-[11px] text-slate-400 font-semibold text-left pt-1">
                     <span id="mortgage-end-date">نهاية متوقعة: -</span>
                 </div>
             </div>
 
+            <!-- أزرار التحكم بالأقساط -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button id="pay-installment-btn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition">
-                    ✅ تسجيل قسط هذا الشهر (5,067.22)
+                <button id="pay-installment-btn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition active:scale-[0.99]">
+                    ✅ تسجيل قسط (5,067.22)
                 </button>
                 <button id="toggle-mortgage-log-btn" type="button" onclick="toggleMortgageLog()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition">
-                    📄 سجل الأقساط
+                    📅 سجل السنوات المالية
                 </button>
             </div>
 
-            <div id="mortgage-log-container" class="hidden border-t border-slate-800 pt-3">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-right border-collapse whitespace-nowrap text-xs">
-                        <thead>
-                            <tr class="text-slate-400 border-b border-slate-800">
-                                <th class="py-2 px-2">القسط</th>
-                                <th class="py-2 px-2">المبلغ</th>
-                                <th class="py-2 px-2">التاريخ</th>
-                                <th class="py-2 px-2 text-center">إجراء</th>
-                            </tr>
-                        </thead>
-                        <tbody id="mortgage-table-body" class="divide-y divide-slate-800/70 text-slate-300">
-                            <tr>
-                                <td colspan="4" class="py-4 text-center text-slate-500">لا توجد أقساط مسجلة بعد.</td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <!-- الفكرة رقم 5: سجل السنوات المالية المجمّع (مطوي افتراضياً) -->
+            <div id="mortgage-log-container" class="hidden border-t border-slate-800 pt-3.5 space-y-2.5">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-bold text-slate-200">📅 ملخص الأقساط حسب السنة</h3>
+                    <button onclick="toggleMortgageLog()" class="text-slate-400 hover:text-white text-[11px] px-2 py-0.5 bg-slate-800 rounded-md">إخفاء ✕</button>
+                </div>
+                <div id="yearly-summary-container" class="space-y-2">
+                    <p class="text-xs text-slate-500 text-center py-4">لا توجد أقساط مسجلة بعد.</p>
                 </div>
             </div>
         </section>
@@ -218,6 +215,15 @@
         const MORTGAGE_TOTAL = Number((MORTGAGE_INSTALLMENT * MORTGAGE_MONTHS).toFixed(2));
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
 
+        // تعريف المحطات الـ 5 (18 شهراً لكل محطة)
+        const MILESTONES = [
+            { title: "المرحلة 1: البداية", start: 0, end: 18 },
+            { title: "المرحلة 2: الثبات", start: 18, end: 36 },
+            { title: "المرحلة 3: منتصف الطريق", start: 36, end: 54 },
+            { title: "المرحلة 4: العد التنازلي", start: 54, end: 72 },
+            { title: "المرحلة 5: الإغلاق والتملك", start: 72, end: 90 }
+        ];
+
         const form = document.getElementById("saving-form");
         const formContainer = document.getElementById("form-container");
         const tableContainer = document.getElementById("table-container");
@@ -233,11 +239,11 @@
 
         const payInstallmentBtn = document.getElementById("pay-installment-btn");
         const mortgageLogContainer = document.getElementById("mortgage-log-container");
-        const mortgageTableBody = document.getElementById("mortgage-table-body");
+        const yearlySummaryContainer = document.getElementById("yearly-summary-container");
+        const milestonesContainer = document.getElementById("milestones-container");
         const mortgagePaidEl = document.getElementById("mortgage-paid");
         const mortgageRemainingEl = document.getElementById("mortgage-remaining");
         const mortgageMonthsLeftEl = document.getElementById("mortgage-months-left");
-        const mortgageProgressBar = document.getElementById("mortgage-progress-bar");
         const mortgageProgressText = document.getElementById("mortgage-progress-text");
         const mortgageEndDateEl = document.getElementById("mortgage-end-date");
         const mortgageStatusBadge = document.getElementById("mortgage-status-badge");
@@ -267,6 +273,10 @@
             const isHidden = tableContainer.classList.toggle("hidden");
             tableBtnText.textContent = isHidden ? "إظهار سجل المدخرات والحركات" : "إخفاء سجل المدخرات والحركات";
         };
+        window.toggleYearDetails = (year) => {
+            const el = document.getElementById(`year-details-${year}`);
+            if (el) el.classList.toggle("hidden");
+        };
 
         function verifyPin() {
             const input = prompt("الرجاء إدخال الرقم السري:");
@@ -278,6 +288,32 @@
         function formatMoney(val) {
             return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
+
+        function renderMilestones(paidCount) {
+            milestonesContainer.innerHTML = "";
+            MILESTONES.forEach((m) => {
+                const doneInStage = Math.max(0, Math.min(18, paidCount - m.start));
+                const stagePct = (doneInStage / 18) * 100;
+                const isDone = doneInStage === 18;
+                const isActive = doneInStage > 0 && doneInStage < 18;
+
+                const barColor = isDone ? "bg-emerald-500" : isActive ? "bg-sky-500" : "bg-slate-700";
+                const statusIcon = isDone ? "✅" : isActive ? "⏳" : "▫️";
+
+                const div = document.createElement("div");
+                div.innerHTML = `
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="font-bold ${isDone ? 'text-emerald-400' : isActive ? 'text-white' : 'text-slate-400'}">${statusIcon} ${m.title}</span>
+                        <span class="text-slate-400 font-semibold">${doneInStage} / 18 شهر</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div class="${barColor} h-1.5 rounded-full transition-all duration-700" style="width: ${stagePct.toFixed(1)}%"></div>
+                    </div>
+                `;
+                milestonesContainer.appendChild(div);
+            });
+        }
+        renderMilestones(0);
 
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -364,12 +400,14 @@
         payInstallmentBtn.addEventListener("click", async () => {
             if (!verifyPin()) return alert("الرقم السري غير صحيح!");
 
+            const now = new Date();
             payInstallmentBtn.disabled = true;
             try {
                 await addDoc(collection(db, "mortgage_payments"), {
                     amount: MORTGAGE_INSTALLMENT,
+                    year: now.getFullYear(),
                     createdAt: serverTimestamp(),
-                    date: new Date().toLocaleDateString('ar-SA')
+                    date: now.toLocaleDateString('ar-SA')
                 });
             } catch (error) {
                 console.error(error);
@@ -390,7 +428,6 @@
             mortgagePaidEl.textContent = formatMoney(paid);
             mortgageRemainingEl.textContent = formatMoney(remaining);
             mortgageMonthsLeftEl.textContent = `${monthsLeft} / ${MORTGAGE_MONTHS}`;
-            mortgageProgressBar.style.width = `${pct.toFixed(1)}%`;
             mortgageProgressText.textContent = `${pct.toFixed(1)}% مسدد`;
 
             const endDate = new Date();
@@ -399,25 +436,61 @@
 
             mortgageStatusBadge.textContent = monthsLeft === 0 ? "مكتمل 🎉" : count === 0 ? "بانتظار أول قسط" : `تم سداد ${count} قسط`;
 
-            mortgageTableBody.innerHTML = "";
+            renderMilestones(count);
+
             if (count === 0) {
-                mortgageTableBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-500">لا توجد أقساط مسجلة بعد.</td></tr>`;
+                yearlySummaryContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">لا توجد أقساط مسجلة بعد.</p>`;
                 return;
             }
 
+            // تجميع الأقساط حسب السنة المالية
+            const byYear = {};
             snapshot.forEach((docSnap, idx) => {
                 const data = docSnap.data();
-                const installmentNumber = count - idx;
-                const tr = document.createElement("tr");
-                tr.innerHTML = `
-                    <td class="py-2 px-2 font-bold text-white">#${installmentNumber}</td>
-                    <td class="py-2 px-2 text-sky-400 font-bold">${formatMoney(data.amount || MORTGAGE_INSTALLMENT)} ر.س</td>
-                    <td class="py-2 px-2 text-slate-400">${data.date || '-'}</td>
-                    <td class="py-2 px-2 text-center">
-                        <button onclick="deleteInstallment('${docSnap.id}')" class="text-rose-400 hover:underline">حذف</button>
-                    </td>
+                const year = data.year || (data.createdAt?.toDate ? data.createdAt.toDate().getFullYear() : new Date().getFullYear());
+                if (!byYear[year]) byYear[year] = { total: 0, items: [] };
+
+                const amount = Number(data.amount) || MORTGAGE_INSTALLMENT;
+                byYear[year].total += amount;
+                byYear[year].items.push({
+                    id: docSnap.id,
+                    number: count - idx,
+                    amount,
+                    date: data.date || '-'
+                });
+            });
+
+            const yearsSorted = Object.keys(byYear).sort((a, b) => b - a);
+            yearlySummaryContainer.innerHTML = "";
+
+            yearsSorted.forEach((year) => {
+                const group = byYear[year];
+                const card = document.createElement("div");
+                card.className = "bg-slate-950/70 border border-slate-800 rounded-xl overflow-hidden";
+
+                const rowsHtml = group.items.map(item => `
+                    <tr class="border-t border-slate-800/70">
+                        <td class="py-2 px-3 font-bold text-white">#${item.number}</td>
+                        <td class="py-2 px-3 text-sky-400 font-bold">${formatMoney(item.amount)} ر.س</td>
+                        <td class="py-2 px-3 text-slate-400">${item.date}</td>
+                        <td class="py-2 px-3 text-center">
+                            <button onclick="deleteInstallment('${item.id}')" class="text-rose-400 hover:underline">حذف</button>
+                        </td>
+                    </tr>
+                `).join("");
+
+                card.innerHTML = `
+                    <button type="button" onclick="toggleYearDetails('${year}')" class="w-full px-3.5 py-2.5 flex justify-between items-center hover:bg-slate-900 transition text-xs">
+                        <span class="font-extrabold text-white">سنة ${year} <span class="text-slate-400 font-semibold">(${group.items.length} قسط)</span></span>
+                        <span class="text-sky-400 font-extrabold">${formatMoney(group.total)} ر.س ▾</span>
+                    </button>
+                    <div id="year-details-${year}" class="hidden overflow-x-auto bg-slate-900/50">
+                        <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
                 `;
-                mortgageTableBody.appendChild(tr);
+                yearlySummaryContainer.appendChild(card);
             });
         });
 
