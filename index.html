@@ -100,6 +100,21 @@
                 </span>
             </div>
 
+            <!-- شريط التقدم نحو نهاية الأقساط التمويلية -->
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="text-sky-300">المتبقي لنهاية الأقساط: <strong id="mortgage-remaining-label" class="text-white">90 قسط</strong></span>
+                    <span id="mortgage-progress-pct" class="text-sky-400">0.0%</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden p-0.5">
+                    <div id="mortgage-progress-bar" class="bg-gradient-to-l from-sky-400 to-sky-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400">
+                    <span id="mortgage-paid-label">المسدد: 0 من 90</span>
+                    <span id="mortgage-time-left">الإغلاق: 27-06-2034</span>
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5 text-center">
                 <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
                     <div class="text-[11px] text-slate-400 mb-1">متبقي الأقساط</div>
@@ -204,6 +219,7 @@
         const TARGET_GOAL = 500000;
         const TOTAL_FINANCE_WITH_PROFIT = 456050.00;
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
+        const MORTGAGE_END_DATE = new Date(2034, 5, 27); // 27-06-2034
 
         const KNOWN_ROWS = {
             1:  { due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
@@ -392,13 +408,37 @@
             document.getElementById("progress-bar").style.width = `${pct.toFixed(1)}%`;
         });
 
+        function formatRemainingTime(targetDate) {
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const end = new Date(targetDate);
+            end.setHours(0, 0, 0, 0);
+            if (end <= now) return "مكتمل";
+            const totalMonths = (end.getFullYear() - now.getFullYear()) * 12 + (end.getMonth() - now.getMonth());
+            const years = Math.floor(totalMonths / 12);
+            const months = totalMonths % 12;
+            const parts = [];
+            if (years) parts.push(`${years} س`);
+            if (months) parts.push(`${months} ش`);
+            return parts.length ? `باقي ~${parts.join(" و")}` : "أقل من شهر";
+        }
+
         function renderMortgage(paidCount) {
             currentPaidCount = Math.min(90, paidCount);
+            const leftCount = 90 - currentPaidCount;
+            const pct = (currentPaidCount / 90) * 100;
             const nextRow = SCHEDULE[Math.min(currentPaidCount, 89)];
             const paidSum = SCHEDULE.slice(0, currentPaidCount).reduce((acc, r) => acc + r.amount, 0);
             const remProfit = Math.max(0, TOTAL_FINANCE_WITH_PROFIT - paidSum);
 
-            document.getElementById("remaining-months-badge").textContent = `${90 - currentPaidCount} / 90`;
+            document.getElementById("remaining-months-badge").textContent = `${leftCount} / 90`;
+            document.getElementById("mortgage-remaining-label").textContent = leftCount === 0 ? "مكتمل 🎉" : `${leftCount} قسط`;
+            document.getElementById("mortgage-progress-pct").textContent = `${pct.toFixed(1)}%`;
+            document.getElementById("mortgage-progress-bar").style.width = `${pct.toFixed(1)}%`;
+            document.getElementById("mortgage-paid-label").textContent = `المسدد: ${currentPaidCount} من 90`;
+            document.getElementById("mortgage-time-left").textContent =
+                leftCount === 0 ? "تم الإغلاق" : `${formatRemainingTime(MORTGAGE_END_DATE)} • 27-06-2034`;
+
             document.getElementById("remaining-with-profit").textContent = `${fmt(remProfit)} ر.س`;
             document.getElementById("remaining-principal").textContent = `${fmt(nextRow.outstanding)} ر.س`;
             document.getElementById("next-installment-info").textContent =
