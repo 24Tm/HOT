@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الادخار الشهري </title>
-    <!-- Tailwind CSS -->
+    <title>الادخار والتمويل العقاري</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -14,7 +13,7 @@
 <body class="bg-slate-950 min-h-screen pb-20 text-slate-100">
 
     <div class="max-w-xl mx-auto p-4 sm:p-6 space-y-5">
-        
+
         <!-- رأس الصفحة -->
         <header class="bg-slate-900 shadow-sm rounded-2xl p-4 flex justify-between items-center border border-slate-800">
             <div class="flex items-center gap-3">
@@ -22,28 +21,26 @@
                     💰
                 </div>
                 <div>
-                    <h1 class="text-sm font-extrabold text-white">الادخار الشهري</h1>
-                    <p class="text-[11px] text-slate-400">إدارة وتتبع المدخرات </p>
+                    <h1 class="text-sm font-extrabold text-white">الادخار والتمويل العقاري</h1>
+                    <p class="text-[11px] text-slate-400">متابعة المدخرات وأقساط العقار</p>
                 </div>
             </div>
-            <!-- عداد المتبقي عن نزول الراتب بدلاً من النقطة الخضراء -->
             <div id="salary-countdown" class="bg-emerald-500/10 text-emerald-400 text-xs px-3 py-1.5 rounded-full font-bold border border-emerald-500/20 flex items-center gap-1.5">
                 الراتب: جاري الحساب...
             </div>
         </header>
 
-        <!-- لوحة الملخص  والهدف -->
+        <!-- لوحة ملخص الادخار -->
         <div class="bg-slate-900 shadow-sm rounded-3xl p-5 pt-8 text-center border border-slate-800 relative overflow-hidden">
             <div class="absolute top-0 right-0 bg-emerald-600 text-white text-[11px] px-3.5 py-1 rounded-bl-xl font-bold shadow-sm">
                 الهدف: 500,000 ر.س
             </div>
-            
+
             <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">إجمالي المدخرات الحالية</p>
             <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mb-4 tracking-tight">
                 <span id="total-savings">0.00</span> <span class="text-xl font-bold text-slate-400">ر.س</span>
             </div>
-            
-            <!-- شريط التقدم للهدف -->
+
             <div class="w-full bg-slate-800 rounded-full h-3 mb-2.5 overflow-hidden p-0.5">
                 <div id="progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
             </div>
@@ -53,13 +50,82 @@
             </div>
         </div>
 
-        <!-- زر فتح/إغلاق نموذج إضافة حركة -->
+        <!-- لوحة متابعة التمويل العقاري -->
+        <section class="bg-slate-900 shadow-sm rounded-3xl p-5 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+                        <span>🏠</span> التمويل العقاري (90 شهراً)
+                    </h2>
+                    <p class="text-xs text-slate-400">القسط الشهري: 5,067.22 ر.س • الإجمالي: 456,049.80 ر.س</p>
+                </div>
+                <span id="mortgage-status-badge" class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                    بانتظار أول قسط
+                </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400 mb-1">المدفوع</div>
+                    <div id="mortgage-paid" class="text-sm font-extrabold text-sky-400">0.00</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400 mb-1">المتبقي</div>
+                    <div id="mortgage-remaining" class="text-sm font-extrabold text-amber-300">456,049.80</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400 mb-1">الأشهر المتبقية</div>
+                    <div id="mortgage-months-left" class="text-sm font-extrabold text-white">90 / 90</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden p-0.5 mb-1.5">
+                    <div id="mortgage-progress-bar" class="bg-sky-500 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 font-bold">
+                    <span id="mortgage-progress-text">0.0% مسدد</span>
+                    <span id="mortgage-end-date">نهاية متوقعة: -</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="pay-installment-btn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                    ✅ تسجيل قسط هذا الشهر (5,067.22)
+                </button>
+                <button id="toggle-mortgage-log-btn" type="button" onclick="toggleMortgageLog()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                    📄 سجل الأقساط
+                </button>
+            </div>
+
+            <div id="mortgage-log-container" class="hidden border-t border-slate-800 pt-3">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse whitespace-nowrap text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-800">
+                                <th class="py-2 px-2">القسط</th>
+                                <th class="py-2 px-2">المبلغ</th>
+                                <th class="py-2 px-2">التاريخ</th>
+                                <th class="py-2 px-2 text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mortgage-table-body" class="divide-y divide-slate-800/70 text-slate-300">
+                            <tr>
+                                <td colspan="4" class="py-4 text-center text-slate-500">لا توجد أقساط مسجلة بعد.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- زر فتح/إغلاق نموذج إضافة حركة ادخار -->
         <button id="toggle-form-btn" onclick="toggleForm()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-2xl text-sm shadow-sm transition flex items-center justify-center gap-2">
             <span>➕</span>
             <span>إضافة حركة جديدة (إيداع / سحب)</span>
         </button>
 
-        <!-- نموذج إضافة أو سحب مبلغ جديد (مطوي افتراضياً) -->
+        <!-- نموذج إضافة أو سحب مبلغ جديد -->
         <div id="form-container" class="bg-slate-900 shadow-sm rounded-2xl p-4 sm:p-5 border border-slate-800 hidden transition-all duration-300">
             <div class="flex justify-between items-center mb-3.5">
                 <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -92,13 +158,13 @@
             </form>
         </div>
 
-        <!-- زر فتح/إغلاق سجل الحركات (مطوي افتراضياً) -->
+        <!-- زر فتح/إغلاق سجل الحركات -->
         <button id="toggle-table-btn" onclick="toggleTable()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-2xl text-sm shadow-sm border border-slate-800 transition flex items-center justify-center gap-2">
             <span>📋</span>
             <span id="table-btn-text">إظهار سجل المدخرات والحركات</span>
         </button>
 
-        <!-- جدول الحركات السحابية (مطوي افتراضياً) -->
+        <!-- جدول الحركات السحابية -->
         <div id="table-container" class="bg-slate-900 shadow-sm rounded-2xl overflow-hidden border border-slate-800 hidden transition-all duration-300">
             <div class="p-4 border-b border-slate-800 flex justify-between items-center">
                 <h2 class="text-sm font-bold text-white">📋 سجل المدخرات والحركات</h2>
@@ -129,7 +195,6 @@
 
     </div>
 
-    <!-- Firebase SDKs & Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -147,6 +212,12 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
+        const TARGET_GOAL = 500000;
+        const MORTGAGE_INSTALLMENT = 5067.22;
+        const MORTGAGE_MONTHS = 90;
+        const MORTGAGE_TOTAL = Number((MORTGAGE_INSTALLMENT * MORTGAGE_MONTHS).toFixed(2));
+        const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
+
         const form = document.getElementById("saving-form");
         const formContainer = document.getElementById("form-container");
         const tableContainer = document.getElementById("table-container");
@@ -160,16 +231,22 @@
         const itemsCount = document.getElementById("items-count");
         const salaryCountdownEl = document.getElementById("salary-countdown");
 
-        const TARGET_GOAL = 500000;
-        const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
+        const payInstallmentBtn = document.getElementById("pay-installment-btn");
+        const mortgageLogContainer = document.getElementById("mortgage-log-container");
+        const mortgageTableBody = document.getElementById("mortgage-table-body");
+        const mortgagePaidEl = document.getElementById("mortgage-paid");
+        const mortgageRemainingEl = document.getElementById("mortgage-remaining");
+        const mortgageMonthsLeftEl = document.getElementById("mortgage-months-left");
+        const mortgageProgressBar = document.getElementById("mortgage-progress-bar");
+        const mortgageProgressText = document.getElementById("mortgage-progress-text");
+        const mortgageEndDateEl = document.getElementById("mortgage-end-date");
+        const mortgageStatusBadge = document.getElementById("mortgage-status-badge");
 
-        // دالة حساب الأيام المتبقية لنزول الراتب (تاريخ 27 من الشهر الميلادي)
         function updateSalaryCountdown() {
             const today = new Date();
             let targetYear = today.getFullYear();
             let targetMonth = today.getMonth();
 
-            // إذا كان اليوم بعد 27 من الشهر الحالي، ننقل الهدف إلى يوم 27 من الشهر القادم
             if (today.getDate() > 27) {
                 targetMonth += 1;
                 if (targetMonth > 11) {
@@ -179,43 +256,23 @@
             }
 
             const targetDate = new Date(targetYear, targetMonth, 27);
-            const timeDiff = targetDate.getTime() - today.getTime();
-            const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
-
-            if (daysLeft === 0) {
-                salaryCountdownEl.textContent = "الراتب: اليوم 🎉";
-            } else {
-                salaryCountdownEl.textContent = `الراتب: باقي ${daysLeft} يوم`;
-            }
+            const daysLeft = Math.ceil((targetDate.getTime() - today.getTime()) / (1000 * 3600 * 24));
+            salaryCountdownEl.textContent = daysLeft === 0 ? "الراتب: اليوم 🎉" : `الراتب: باقي ${daysLeft} يوم`;
         }
-
-        // تشغيل عداد الراتب
         updateSalaryCountdown();
 
-        window.toggleForm = function() {
-            if (formContainer.classList.contains("hidden")) {
-                formContainer.classList.remove("hidden");
-            } else {
-                formContainer.classList.add("hidden");
-            }
-        };
-
-        window.toggleTable = function() {
-            if (tableContainer.classList.contains("hidden")) {
-                tableContainer.classList.remove("hidden");
-                tableBtnText.textContent = "إخفاء سجل المدخرات والحركات";
-            } else {
-                tableContainer.classList.add("hidden");
-                tableBtnText.textContent = "إظهار سجل المدخرات والحركات";
-            }
+        window.toggleForm = () => formContainer.classList.toggle("hidden");
+        window.toggleMortgageLog = () => mortgageLogContainer.classList.toggle("hidden");
+        window.toggleTable = () => {
+            const isHidden = tableContainer.classList.toggle("hidden");
+            tableBtnText.textContent = isHidden ? "إظهار سجل المدخرات والحركات" : "إخفاء سجل المدخرات والحركات";
         };
 
         function verifyPin() {
             const input = prompt("الرجاء إدخال الرقم السري:");
             if (!input) return false;
             const chars = input.split("");
-            if (chars.length !== SECRET_HASH.length) return false;
-            return chars.every((val, index) => val === SECRET_HASH[index]);
+            return chars.length === SECRET_HASH.length && chars.every((val, idx) => val === SECRET_HASH[idx]);
         }
 
         function formatMoney(val) {
@@ -224,41 +281,30 @@
 
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (!verifyPin()) {
-                alert("الرقم السري غير صحيح!");
-                return;
-            }
+            if (!verifyPin()) return alert("الرقم السري غير صحيح!");
 
             const type = document.getElementById("action-type").value;
             let amount = parseFloat(document.getElementById("amount").value);
-            const note = document.getElementById("note").value;
+            const note = document.getElementById("note").value.trim();
 
-            if (!amount || !note) {
-                alert("الرجاء إدخال المبلغ والوصف بدقة!");
-                return;
-            }
+            if (!amount || !note) return alert("الرجاء إدخال المبلغ والوصف بدقة!");
 
-            if (type === "withdraw") {
-                amount = -Math.abs(amount);
-            } else {
-                amount = Math.abs(amount);
-            }
-
+            amount = type === "withdraw" ? -Math.abs(amount) : Math.abs(amount);
             submitBtn.disabled = true;
             submitBtn.innerHTML = `<span>جاري الحفظ...</span> <span class="animate-spin">⏳</span>`;
 
             try {
                 await addDoc(collection(db, "savings"), {
-                    amount: amount,
-                    type: type,
-                    note: note,
+                    amount,
+                    type,
+                    note,
                     createdAt: serverTimestamp(),
                     date: new Date().toLocaleDateString('ar-SA')
                 });
                 form.reset();
                 formContainer.classList.add("hidden");
             } catch (error) {
-                console.error("خطأ:", error);
+                console.error(error);
                 alert("حدث خطأ أثناء الحفظ!");
             } finally {
                 submitBtn.disabled = false;
@@ -266,14 +312,13 @@
             }
         });
 
-        const q = query(collection(db, "savings"), orderBy("createdAt", "desc"));
-        
-        onSnapshot(q, (snapshot) => {
+        const savingsQuery = query(collection(db, "savings"), orderBy("createdAt", "desc"));
+        onSnapshot(savingsQuery, (snapshot) => {
             let total = 0;
             tableBody.innerHTML = "";
             itemsCount.textContent = `${snapshot.size} حركة`;
-            
-            if(snapshot.empty) {
+
+            if (snapshot.empty) {
                 tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500 text-xs">لا توجد مدخرات مسجلة حتى الآن.</td></tr>`;
                 totalSavingsEl.textContent = "0.00";
                 progressBar.style.width = "0%";
@@ -308,36 +353,82 @@
             });
 
             totalSavingsEl.textContent = formatMoney(total);
-            
-            let percentage = (total / TARGET_GOAL) * 100;
-            if (percentage < 0) percentage = 0;
-            if (percentage > 100) percentage = 100;
-            
-            let remaining = TARGET_GOAL - total;
-            if (remaining < 0) remaining = 0;
+            const percentage = Math.min(100, Math.max(0, (total / TARGET_GOAL) * 100));
+            const remaining = Math.max(0, TARGET_GOAL - total);
 
-            progressBar.style.width = percentage.toFixed(1) + "%";
-            progressText.textContent = percentage.toFixed(1) + "% من الهدف";
+            progressBar.style.width = `${percentage.toFixed(1)}%`;
+            progressText.textContent = `${percentage.toFixed(1)}% من الهدف`;
             remainingText.textContent = `المتبقي: ${formatMoney(remaining)} ر.س`;
-
-        }, (error) => {
-            console.error("خطأ في الاتصال بقاعدة البيانات:", error);
-            tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-rose-400 text-xs">تعذر جلب البيانات من السحابة، يرجى التأكد من الاتصال.</td></tr>`;
         });
 
-        window.deleteItem = async function(id) {
-            if (!verifyPin()) {
-                alert("الرقم السري غير صحيح!");
+        payInstallmentBtn.addEventListener("click", async () => {
+            if (!verifyPin()) return alert("الرقم السري غير صحيح!");
+
+            payInstallmentBtn.disabled = true;
+            try {
+                await addDoc(collection(db, "mortgage_payments"), {
+                    amount: MORTGAGE_INSTALLMENT,
+                    createdAt: serverTimestamp(),
+                    date: new Date().toLocaleDateString('ar-SA')
+                });
+            } catch (error) {
+                console.error(error);
+                alert("تعذر تسجيل القسط!");
+            } finally {
+                payInstallmentBtn.disabled = false;
+            }
+        });
+
+        const mortgageQuery = query(collection(db, "mortgage_payments"), orderBy("createdAt", "desc"));
+        onSnapshot(mortgageQuery, (snapshot) => {
+            const count = snapshot.size;
+            const paid = Math.min(MORTGAGE_TOTAL, count * MORTGAGE_INSTALLMENT);
+            const remaining = Math.max(0, MORTGAGE_TOTAL - paid);
+            const monthsLeft = Math.max(0, MORTGAGE_MONTHS - count);
+            const pct = Math.min(100, (paid / MORTGAGE_TOTAL) * 100);
+
+            mortgagePaidEl.textContent = formatMoney(paid);
+            mortgageRemainingEl.textContent = formatMoney(remaining);
+            mortgageMonthsLeftEl.textContent = `${monthsLeft} / ${MORTGAGE_MONTHS}`;
+            mortgageProgressBar.style.width = `${pct.toFixed(1)}%`;
+            mortgageProgressText.textContent = `${pct.toFixed(1)}% مسدد`;
+
+            const endDate = new Date();
+            endDate.setMonth(endDate.getMonth() + monthsLeft);
+            mortgageEndDateEl.textContent = `نهاية متوقعة: ${endDate.toLocaleDateString('ar-SA', { month: 'short', year: 'numeric' })}`;
+
+            mortgageStatusBadge.textContent = monthsLeft === 0 ? "مكتمل 🎉" : count === 0 ? "بانتظار أول قسط" : `تم سداد ${count} قسط`;
+
+            mortgageTableBody.innerHTML = "";
+            if (count === 0) {
+                mortgageTableBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-500">لا توجد أقساط مسجلة بعد.</td></tr>`;
                 return;
             }
 
-            if(confirm("هل أنت متأكد من الحذف؟")) {
-                try {
-                    await deleteDoc(doc(db, "savings", id));
-                } catch (error) {
-                    console.error("خطأ الحذف:", error);
-                }
-            }
+            snapshot.forEach((docSnap, idx) => {
+                const data = docSnap.data();
+                const installmentNumber = count - idx;
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="py-2 px-2 font-bold text-white">#${installmentNumber}</td>
+                    <td class="py-2 px-2 text-sky-400 font-bold">${formatMoney(data.amount || MORTGAGE_INSTALLMENT)} ر.س</td>
+                    <td class="py-2 px-2 text-slate-400">${data.date || '-'}</td>
+                    <td class="py-2 px-2 text-center">
+                        <button onclick="deleteInstallment('${docSnap.id}')" class="text-rose-400 hover:underline">حذف</button>
+                    </td>
+                `;
+                mortgageTableBody.appendChild(tr);
+            });
+        });
+
+        window.deleteItem = async (id) => {
+            if (!verifyPin()) return alert("الرقم السري غير صحيح!");
+            if (confirm("هل أنت متأكد من الحذف؟")) await deleteDoc(doc(db, "savings", id));
+        };
+
+        window.deleteInstallment = async (id) => {
+            if (!verifyPin()) return alert("الرقم السري غير صحيح!");
+            if (confirm("هل أنت متأكد من حذف هذا القسط؟")) await deleteDoc(doc(db, "mortgage_payments", id));
         };
     </script>
 </body>
