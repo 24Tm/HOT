@@ -53,19 +53,20 @@
             <div class="flex flex-wrap justify-between items-center gap-2">
                 <div>
                     <h2 class="text-sm font-extrabold text-white">🏠 جدول السداد الفعلي (90 قسطاً)</h2>
-                    <p class="text-xs text-slate-400">التمويل: 350,000 • الربح: 106,050 • الرسوم: 4,025</p>
+                    <p class="text-xs text-slate-400">أصل التمويل: 350,000 • الربح: 106,050 • الإجمالي: 456,050</p>
                 </div>
                 <span id="next-installment-badge" class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20">
                     القادم: #1 (27-01-2027)
                 </span>
             </div>
 
-            <!-- تفاصيل القسط القادم (رأس المال مقابل الربح) -->
-            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <!-- تفاصيل القسط القادم + الرصيدين -->
+            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex justify-between text-xs">
                     <span class="text-slate-400 font-bold">مبلغ القسط القادم</span>
                     <span id="next-amount" class="font-extrabold text-white">5,067.22 ر.س</span>
                 </div>
+
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
                         <div class="text-[10px] text-slate-400">رأس المال (Principal)</div>
@@ -76,9 +77,16 @@
                         <div id="next-profit" class="font-extrabold text-amber-300">2,992.73</div>
                     </div>
                 </div>
-                <div class="flex justify-between text-[11px] text-slate-400 pt-1">
-                    <span>الرصيد المتبقي بعد القسط القادم:</span>
-                    <span id="next-outstanding" class="font-bold text-sky-400">347,925.51 ر.س</span>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                    <div class="bg-slate-900/90 rounded-xl p-2.5 border border-sky-500/20">
+                        <div class="text-[10px] text-slate-400">متبقي الأقساط (شامل الأرباح)</div>
+                        <div id="total-remaining-with-profit" class="font-extrabold text-white">456,050.00 ر.س</div>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-xl p-2.5 border border-amber-500/20">
+                        <div class="text-[10px] text-slate-400">متبقي أصل التمويل (للسداد المبكر)</div>
+                        <div id="next-outstanding" class="font-extrabold text-sky-400">347,925.51 ر.س</div>
+                    </div>
                 </div>
             </div>
 
@@ -100,7 +108,7 @@
                             <tr>
                                 <th class="py-2 px-2">#</th>
                                 <th class="py-2 px-2">الاستحقاق</th>
-                                <th class="py-2 px-2">المتبقي</th>
+                                <th class="py-2 px-2">متبقي الأصل</th>
                                 <th class="py-2 px-2">القسط</th>
                                 <th class="py-2 px-2">الحالة</th>
                             </tr>
@@ -111,7 +119,7 @@
             </div>
         </section>
 
-        <!-- نموذج وإدارة الادخار (كما في نسختك) -->
+        <!-- نموذج وإدارة الادخار -->
         <button onclick="toggleForm()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-2xl text-sm transition">
             ➕ إضافة حركة ادخار (إيداع / سحب)
         </button>
@@ -172,9 +180,9 @@
         const db = getFirestore(app);
 
         const TARGET_GOAL = 500000;
+        const TOTAL_FINANCE_WITH_PROFIT = 456050.00;
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
 
-        // أبرز الصفوف المستخرجة من صور جدول الراجحي (مع توليد آلي لبقية الأقساط إن لزم)
         const KNOWN_ROWS = {
             1:  { due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
             2:  { due: "27-02-2027", outstanding: 345003.05, profit: 2144.76, principal: 2922.46, amount: 5067.22 },
@@ -241,11 +249,15 @@
 
         function renderSchedule(paidCount) {
             const nextRow = SCHEDULE[Math.min(paidCount, 89)];
+            const paidSum = SCHEDULE.slice(0, paidCount).reduce((acc, r) => acc + r.amount, 0);
+            const remainingWithProfit = Math.max(0, TOTAL_FINANCE_WITH_PROFIT - paidSum);
+
             document.getElementById("next-installment-badge").textContent =
                 paidCount >= 90 ? "مكتمل 🎉" : `القادم: #${nextRow.no} (${nextRow.due})`;
             document.getElementById("next-amount").textContent = `${fmt(nextRow.amount)} ر.س`;
             document.getElementById("next-principal").textContent = nextRow.principal !== null ? fmt(nextRow.principal) : "حسب الجدول";
             document.getElementById("next-profit").textContent = nextRow.profit !== null ? fmt(nextRow.profit) : "حسب الجدول";
+            document.getElementById("total-remaining-with-profit").textContent = `${fmt(remainingWithProfit)} ر.س`;
             document.getElementById("next-outstanding").textContent = `${fmt(nextRow.outstanding)} ر.س`;
 
             scheduleTableBody.innerHTML = SCHEDULE.map(row => {
