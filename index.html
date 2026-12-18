@@ -178,10 +178,11 @@
                 <!-- التبويبات المخفية افتراضياً خلف زر الإظهار/الإخفاء -->
                 <div id="tabs-panel" class="hidden border-t border-slate-800 pt-2.5 space-y-2">
                     <div class="flex items-center justify-between gap-1.5">
-                        <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[10px] font-bold flex-1">
+                        <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[10px] font-bold flex-1">
                             <button id="tab-btn-next" type="button" data-tab="next" class="mortgage-tab py-1 rounded-lg bg-slate-800 text-white transition">القسط التالي</button>
-                            <button type="button" data-tab="years" class="mortgage-tab py-1 rounded-lg text-slate-400 hover:text-white transition">السنوات المدخلة</button>
-                            <button type="button" data-tab="table" class="mortgage-tab py-1 rounded-lg text-slate-400 hover:text-white transition">السجل المدخل</button>
+                            <button type="button" data-tab="stages" class="mortgage-tab py-1 rounded-lg text-slate-400 hover:text-white transition">5 مراحل</button>
+                            <button type="button" data-tab="years" class="mortgage-tab py-1 rounded-lg text-slate-400 hover:text-white transition">السنوات</button>
+                            <button type="button" data-tab="table" class="mortgage-tab py-1 rounded-lg text-slate-400 hover:text-white transition">السجل</button>
                         </div>
                         <button type="button" onclick="toggleTabsPanel()" class="text-[10px] font-bold text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 shrink-0">
                             إخفاء
@@ -191,6 +192,10 @@
                     <div id="tab-next" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs flex justify-between items-center transition">
                         <span class="text-slate-400">الاستحقاق: <strong id="next-due" class="text-white">27-01-2027</strong></span>
                         <span id="next-due-amount" class="font-extrabold text-sky-400">5,067.22 ر.س</span>
+                    </div>
+
+                    <div id="tab-stages" class="hidden space-y-1.5 text-xs">
+                        <div id="stages-list" class="space-y-1.5"></div>
                     </div>
 
                     <div id="tab-years" class="hidden space-y-1.5 text-xs">
@@ -276,6 +281,14 @@
             };
         });
 
+        const STAGES = [
+            { title: "المرحلة 1", from: 1,  to: 18 },
+            { title: "المرحلة 2", from: 19, to: 36 },
+            { title: "المرحلة 3", from: 37, to: 54 },
+            { title: "المرحلة 4", from: 55, to: 72 },
+            { title: "المرحلة 5", from: 73, to: 90 }
+        ];
+
         let currentPaidCount = 0;
         let currentFilter = "paid";
 
@@ -340,6 +353,7 @@
                 btn.classList.add("bg-slate-800", "text-white");
                 btn.classList.remove("text-slate-400");
                 document.getElementById("tab-next").classList.toggle("hidden", tab !== "next");
+                document.getElementById("tab-stages").classList.toggle("hidden", tab !== "stages");
                 document.getElementById("tab-years").classList.toggle("hidden", tab !== "years");
                 document.getElementById("tab-table").classList.toggle("hidden", tab !== "table");
             });
@@ -370,6 +384,40 @@
             if (years) parts.push(`${years} س`);
             if (months) parts.push(`${months} ش`);
             return parts.length ? `باقي ~${parts.join(" و")}` : "أقل من شهر";
+        }
+
+        function renderStagesSummary() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            document.getElementById("stages-list").innerHTML = STAGES.map(stage => {
+                const rows = SCHEDULE.slice(stage.from - 1, stage.to);
+                const total = rows.length;
+                const paid = rows.filter(r => r.no <= currentPaidCount).length;
+                const overdue = rows.filter(r => r.no > currentPaidCount && parseDueDate(r.due) < today).length;
+                const pct = (paid / total) * 100;
+                const stageSum = rows.reduce((acc, r) => acc + r.amount, 0);
+
+                const boxClass = overdue > 0
+                    ? "bg-rose-950/40 border-rose-500/40 text-rose-200"
+                    : paid === total
+                        ? "bg-emerald-950/30 border-emerald-500/30 text-emerald-200"
+                        : "bg-slate-950 border-slate-800 text-slate-200";
+                const barClass = overdue > 0 ? "bg-rose-500" : paid === total ? "bg-emerald-500" : "bg-sky-500";
+                const statusText = overdue > 0 ? `${overdue} متأخر` : `${paid}/${total}`;
+
+                return `
+                    <div class="border rounded-xl p-2 space-y-1 ${boxClass}">
+                        <div class="flex justify-between items-center text-[11px] font-bold">
+                            <span>${stage.title} <span class="text-slate-400 font-normal">(#${stage.from}–#${stage.to})</span></span>
+                            <span>${statusText} • ${fmt(stageSum)}</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                            <div class="${barClass} h-full rounded-full transition-all duration-500" style="width: ${pct.toFixed(1)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
         function renderYearsSummary() {
@@ -495,6 +543,7 @@
             undoInstallmentBtn.disabled = currentPaidCount === 0;
             undoInstallmentBtn.classList.toggle("opacity-40", currentPaidCount === 0);
 
+            renderStagesSummary();
             renderYearsSummary();
             renderScheduleTable();
         }
