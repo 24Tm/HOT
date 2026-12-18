@@ -23,7 +23,7 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-extrabold text-white">لوحة الاطمئنان المالي</h1>
-                    <p class="text-[11px] text-slate-400">مصرف الراجحي • خطة 90 شهراً (2027–2034)</p>
+                    <p class="text-[11px] text-slate-400">الراجحي • 90 قسطاً • تقاعد 1456/3/5</p>
                 </div>
             </div>
             <div id="salary-countdown" class="bg-emerald-500/10 text-emerald-400 text-xs px-3 py-1.5 rounded-full font-bold border border-emerald-500/20">
@@ -37,13 +37,49 @@
                 <span class="text-base">🛡️</span>
                 <div>
                     <div id="reassurance-title" class="text-xs font-extrabold text-emerald-300">الخطة مضبوطة وتسير حسب الجدول</div>
-                    <div id="reassurance-subtitle" class="text-[11px] text-slate-300/90">كل شيء واضح: موعد الراتب، القسط القادم، والمدخرات.</div>
+                    <div id="reassurance-subtitle" class="text-[11px] text-slate-300/90">كل شيء واضح: موعد الراتب، القسط القادم، والتقاعد.</div>
                 </div>
             </div>
             <span id="runway-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-950/70 text-emerald-300 border border-emerald-500/20 whitespace-nowrap">
                 أمان: 0 شهر
             </span>
         </div>
+
+        <!-- ========================================= -->
+        <!-- مسار التقاعد ومقارنته بنهاية القسط -->
+        <!-- ========================================= -->
+        <section class="bg-slate-900 rounded-3xl p-5 border border-violet-500/20 space-y-3.5">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+                        <span>🎖️</span> مسار التقاعد ونهاية القسط
+                    </h2>
+                    <p class="text-[11px] text-slate-400">تاريخ التقاعد: 1456/3/5 هـ • نهاية الأقساط: 27-06-2034 م</p>
+                </div>
+                <span id="retirement-gregorian-badge" class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-violet-500/10 text-violet-300 border border-violet-500/20">
+                    جاري المطابقة...
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-sky-500/20">
+                    <div class="text-[11px] text-slate-400 font-bold mb-1">المتبقي لنهاية القسط</div>
+                    <div id="mortgage-left-ymd" class="text-sm font-black text-sky-300">جاري الحساب...</div>
+                    <div id="mortgage-left-days" class="text-[10px] text-slate-400 mt-1">-</div>
+                </div>
+
+                <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-violet-500/20">
+                    <div class="text-[11px] text-slate-400 font-bold mb-1">المتبقي للتقاعد (1456/3/5)</div>
+                    <div id="retirement-left-ymd" class="text-sm font-black text-violet-300">جاري الحساب...</div>
+                    <div id="retirement-left-days" class="text-[10px] text-slate-400 mt-1">-</div>
+                </div>
+            </div>
+
+            <div id="timeline-gap-box" class="bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 flex items-center justify-between gap-2">
+                <span class="text-slate-400">توافق المسارين:</span>
+                <span id="timeline-gap-text" class="font-extrabold text-emerald-300">جاري الحساب...</span>
+            </div>
+        </section>
 
         <!-- ========================================= -->
         <!-- القسم الأول: الادخار -->
@@ -134,7 +170,6 @@
                 </span>
             </div>
 
-            <!-- شريط المسار الزمني للخطة -->
             <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-1.5">
                 <div class="flex justify-between text-[11px] text-slate-400 font-bold">
                     <span>البداية: 27-01-2027</span>
@@ -146,7 +181,6 @@
                 </div>
             </div>
 
-            <!-- الرصيدان الأساسيان -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-sky-500/20">
                     <div class="flex items-center justify-between mb-1">
@@ -167,7 +201,6 @@
                 </div>
             </div>
 
-            <!-- أزرار التحكم بالأقساط -->
             <div class="flex gap-2">
                 <button id="pay-installment-btn" type="button" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition active:scale-[0.99]">
                     ✅ اعتماد القسط التالي (5,067.22 ر.س)
@@ -177,14 +210,12 @@
                 </button>
             </div>
 
-            <!-- تبويبات عرض تفاصيل التمويل -->
             <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800 text-xs font-bold">
                 <button type="button" data-tab="next" class="mortgage-tab py-2 rounded-xl bg-slate-800 text-white transition">القسط التالي</button>
                 <button type="button" data-tab="years" class="mortgage-tab py-2 rounded-xl text-slate-400 hover:text-white transition">السنوات</button>
                 <button type="button" data-tab="table" class="mortgage-tab py-2 rounded-xl text-slate-400 hover:text-white transition">جدول 90</button>
             </div>
 
-            <!-- تبويب القسط التالي -->
             <div id="tab-next" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex justify-between items-center text-xs">
                     <span class="text-slate-400 font-bold">الاستحقاق: <strong id="next-due" class="text-white">27-01-2027</strong> • <span id="due-countdown" class="text-sky-300">-</span></span>
@@ -219,12 +250,10 @@
                 </div>
             </div>
 
-            <!-- تبويب السنوات -->
             <div id="tab-years" class="hidden space-y-2">
                 <div id="years-list" class="space-y-2 text-xs"></div>
             </div>
 
-            <!-- تبويب جدول 90 -->
             <div id="tab-table" class="hidden space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex gap-1.5 text-[11px] font-bold">
@@ -275,6 +304,8 @@
         const TARGET_GOAL = 500000;
         const TOTAL_FINANCE_WITH_PROFIT = 456050.00;
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
+        const RETIREMENT_HIJRI = { year: 1456, month: 3, day: 5 };
+        const MORTGAGE_END_DATE = new Date(2034, 5, 27); // 27-06-2034
 
         const KNOWN_ROWS = {
             1:  { due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
@@ -324,6 +355,96 @@
         const payInstallmentBtn = document.getElementById("pay-installment-btn");
         const undoInstallmentBtn = document.getElementById("undo-installment-btn");
 
+        function getHijriParts(date) {
+            const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+                year: "numeric", month: "numeric", day: "numeric"
+            }).formatToParts(date);
+            const map = {};
+            parts.forEach(p => { if (p.type !== "literal") map[p.type] = Number(p.value); });
+            return { year: map.year, month: map.month, day: map.day };
+        }
+
+        function hijriToGregorian(target) {
+            const targetKey = target.year * 10000 + target.month * 100 + target.day;
+            let low = new Date(2026, 0, 1).getTime();
+            let high = new Date(2040, 11, 31).getTime();
+            let best = new Date(2034, 6, 15);
+            while (low <= high) {
+                const mid = Math.floor((low + high) / 2);
+                const d = new Date(mid);
+                const h = getHijriParts(d);
+                const key = h.year * 10000 + h.month * 100 + h.day;
+                best = d;
+                if (key === targetKey) break;
+                if (key < targetKey) low = mid + 86400000;
+                else high = mid - 86400000;
+            }
+            return best;
+        }
+
+        function diffYMD(fromDate, toDate) {
+            if (toDate <= fromDate) return { years: 0, months: 0, days: 0, totalDays: 0 };
+            const totalDays = Math.ceil((toDate - fromDate) / 86400000);
+            let years = toDate.getFullYear() - fromDate.getFullYear();
+            let months = toDate.getMonth() - fromDate.getMonth();
+            let days = toDate.getDate() - fromDate.getDate();
+            if (days < 0) {
+                months -= 1;
+                const prevMonthDays = new Date(toDate.getFullYear(), toDate.getMonth(), 0).getDate();
+                days += prevMonthDays;
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+            return { years, months, days, totalDays };
+        }
+
+        function formatYMD({ years, months, days }) {
+            const parts = [];
+            if (years) parts.push(`${years} سنة`);
+            if (months) parts.push(`${months} شهر`);
+            if (days) parts.push(`${days} يوم`);
+            return parts.length ? parts.join(" و") : "اليوم";
+        }
+
+        function renderRetirementPath() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const retDate = hijriToGregorian(RETIREMENT_HIJRI);
+            retDate.setHours(0, 0, 0, 0);
+            const endLoan = new Date(MORTGAGE_END_DATE);
+            endLoan.setHours(0, 0, 0, 0);
+
+            const retGregStr = retDate.toLocaleDateString("ar-SA", { year: "numeric", month: "short", day: "numeric" });
+            document.getElementById("retirement-gregorian-badge").textContent = `يوافق ~ ${retGregStr}`;
+
+            const loanDiff = diffYMD(today, endLoan);
+            const retDiff = diffYMD(today, retDate);
+
+            document.getElementById("mortgage-left-ymd").textContent = formatYMD(loanDiff);
+            document.getElementById("mortgage-left-days").textContent = `${loanDiff.totalDays.toLocaleString("en-US")} يوم متبقي`;
+
+            document.getElementById("retirement-left-ymd").textContent = formatYMD(retDiff);
+            document.getElementById("retirement-left-days").textContent = `${retDiff.totalDays.toLocaleString("en-US")} يوم متبقي`;
+
+            const gapEl = document.getElementById("timeline-gap-text");
+            const diffDays = Math.round((retDate - endLoan) / 86400000);
+            if (diffDays > 0) {
+                const gapYMD = diffYMD(endLoan, retDate);
+                gapEl.textContent = `ينتهي القسط قبل التقاعد بـ ${formatYMD(gapYMD)}`;
+                gapEl.className = "font-extrabold text-emerald-300";
+            } else if (diffDays < 0) {
+                const gapYMD = diffYMD(retDate, endLoan);
+                gapEl.textContent = `يمتد القسط بعد التقاعد بـ ${formatYMD(gapYMD)}`;
+                gapEl.className = "font-extrabold text-amber-300";
+            } else {
+                gapEl.textContent = "ينتهي القسط والتقاعد في نفس الفترة";
+                gapEl.className = "font-extrabold text-sky-300";
+            }
+        }
+        renderRetirementPath();
+
         function parseDueDate(dueStr) {
             const [dd, mm, yyyy] = dueStr.split("-").map(Number);
             return new Date(yyyy, mm - 1, dd);
@@ -370,10 +491,7 @@
                 return;
             }
 
-            const dueDate = parseDueDate(nextRow.due);
-            const today = new Date();
-            const daysToDue = Math.ceil((dueDate - today) / 86400000);
-
+            const daysToDue = Math.ceil((parseDueDate(nextRow.due) - new Date()) / 86400000);
             if (currentPaidCount === 0 && daysToDue > 0) {
                 banner.className = "rounded-2xl px-4 py-3 border bg-sky-500/10 border-sky-500/25 flex items-center justify-between gap-3";
                 title.textContent = "استعداد هادئ قبل بدء الأقساط";
