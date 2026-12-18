@@ -51,7 +51,7 @@
 
         <!-- بطاقة التمويل العقاري -->
         <section class="bg-slate-900 shadow-sm rounded-3xl p-5 border border-sky-500/25 space-y-4">
-            <!-- رسالة الأقساط المتأخرة (تظهر تلقائياً عند وجود تأخير) -->
+            <!-- رسالة الأقساط المتأخرة -->
             <div id="overdue-alert" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-200 rounded-2xl px-4 py-3 text-xs font-extrabold flex items-center justify-between gap-2">
                 <span id="overdue-alert-text">⚠️ هناك أقساط متأخرة لم يتم اعتمادها</span>
                 <span id="overdue-count-badge" class="bg-rose-600 text-white text-[10px] px-2.5 py-0.5 rounded-full shrink-0">0 متأخر</span>
@@ -59,8 +59,8 @@
 
             <div class="flex flex-wrap justify-between items-center gap-2">
                 <div>
-                    <h2 class="text-sm font-extrabold text-white">🏠 جدول السداد الفعلي (90 قسطاً)</h2>
-                    <p class="text-xs text-slate-400">مطمئن: القسط (90 شهر) يقفل قبل التقاعد (~93 شهر)</p>
+                    <h2 class="text-sm font-extrabold text-white">🏠 التمويل العقاري (90 قسطاً)</h2>
+                    <p class="text-xs text-slate-400">القسط (90 شهر) يقفل قبل التقاعد (~93 شهر)</p>
                 </div>
                 <span id="next-installment-badge" class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20">
                     القادم: #1 (27-01-2027)
@@ -82,10 +82,10 @@
                 </div>
             </div>
 
-            <!-- تفاصيل القسط القادم + الرصيدين -->
-            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <!-- المؤشرات والأرقام المميزة -->
+            <div id="next-summary-box" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 transition">
                 <div class="flex justify-between text-xs">
-                    <span class="text-slate-400 font-bold">مبلغ القسط القادم</span>
+                    <span id="next-amount-label" class="text-slate-400 font-bold">مبلغ القسط القادم</span>
                     <span id="next-amount" class="font-extrabold text-white">5,067.22 ر.س</span>
                 </div>
 
@@ -120,21 +120,26 @@
                 <button id="undo-installment-btn" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 font-bold py-2.5 px-3 rounded-xl text-xs transition">
                     ↩️ تراجع
                 </button>
-                <button type="button" onclick="toggleSchedule()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition">
-                    📑 <span id="schedule-btn-text">المدخل فقط</span>
+                <button type="button" onclick="toggleTabsPanel()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                    🗂️ <span id="tabs-toggle-text">إظهار التبويبات</span>
                 </button>
             </div>
 
-            <!-- التبويبات والجدول المدمج (يعرض المسدد فقط افتراضياً) -->
-            <div id="schedule-container" class="hidden border-t border-slate-800 pt-3 space-y-2.5">
-                <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                    <button id="tab-btn-next" type="button" data-tab="next" class="mortgage-tab py-1.5 rounded-lg bg-slate-800 text-white transition">القسط التالي</button>
-                    <button type="button" data-tab="years" class="mortgage-tab py-1.5 rounded-lg text-slate-400 hover:text-white transition">السنوات المدخلة</button>
-                    <button type="button" data-tab="table" class="mortgage-tab py-1.5 rounded-lg text-slate-400 hover:text-white transition">السجل المدخل</button>
+            <!-- التبويبات المخفية افتراضياً خلف زر الإظهار/الإخفاء -->
+            <div id="tabs-panel" class="hidden border-t border-slate-800 pt-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-bold flex-1">
+                        <button id="tab-btn-next" type="button" data-tab="next" class="mortgage-tab py-1.5 rounded-lg bg-slate-800 text-white transition">القسط التالي</button>
+                        <button type="button" data-tab="years" class="mortgage-tab py-1.5 rounded-lg text-slate-400 hover:text-white transition">السنوات المدخلة</button>
+                        <button type="button" data-tab="table" class="mortgage-tab py-1.5 rounded-lg text-slate-400 hover:text-white transition">السجل المدخل</button>
+                    </div>
+                    <button type="button" onclick="toggleTabsPanel()" class="text-[11px] font-bold text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 shrink-0">
+                        إخفاء
+                    </button>
                 </div>
 
                 <div id="tab-next" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs flex justify-between items-center transition">
-                    <span id="next-due-label" class="text-slate-400">الاستحقاق: <strong id="next-due" class="text-white">27-01-2027</strong></span>
+                    <span class="text-slate-400">الاستحقاق: <strong id="next-due" class="text-white">27-01-2027</strong></span>
                     <span id="next-due-amount" class="font-extrabold text-sky-400">5,067.22 ر.س</span>
                 </div>
 
@@ -150,7 +155,7 @@
                         </div>
                         <span class="text-[10px] text-slate-400">الأشهر غير المدخلة مخفية تلقائياً</span>
                     </div>
-                    <div class="max-h-72 overflow-y-auto overflow-x-auto rounded-xl border border-slate-800">
+                    <div class="max-h-64 overflow-y-auto overflow-x-auto rounded-xl border border-slate-800">
                         <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
                             <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800">
                                 <tr>
@@ -274,7 +279,7 @@
         const formContainer = document.getElementById("form-container");
         const tableContainer = document.getElementById("table-container");
         const tableBody = document.getElementById("savings-table-body");
-        const scheduleContainer = document.getElementById("schedule-container");
+        const tabsPanel = document.getElementById("tabs-panel");
         const scheduleTableBody = document.getElementById("schedule-table-body");
         const payInstallmentBtn = document.getElementById("pay-installment-btn");
         const undoInstallmentBtn = document.getElementById("undo-installment-btn");
@@ -302,9 +307,9 @@
         updateSalaryCountdown();
 
         window.toggleForm = () => formContainer.classList.toggle("hidden");
-        window.toggleSchedule = () => {
-            const hidden = scheduleContainer.classList.toggle("hidden");
-            document.getElementById("schedule-btn-text").textContent = hidden ? "المدخل فقط" : "إخفاء";
+        window.toggleTabsPanel = () => {
+            const hidden = tabsPanel.classList.toggle("hidden");
+            document.getElementById("tabs-toggle-text").textContent = hidden ? "إظهار التبويبات" : "إخفاء التبويبات";
         };
         window.toggleTable = () => {
             const hidden = tableContainer.classList.toggle("hidden");
@@ -459,26 +464,42 @@
             }
 
             const nextBadge = document.getElementById("next-installment-badge");
-            if (currentPaidCount >= 90) {
-                nextBadge.textContent = "مكتمل 🎉";
-                nextBadge.className = "text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
-            } else if (hasOverdue) {
-                nextBadge.textContent = `متأخر: #${nextRow.no} (${nextRow.due})`;
-                nextBadge.className = "text-[11px] px-2.5 py-1 rounded-full font-bold bg-rose-500/20 text-rose-200 border border-rose-500/40";
-            } else {
-                nextBadge.textContent = `القادم: #${nextRow.no} (${nextRow.due})`;
-                nextBadge.className = "text-[11px] px-2.5 py-1 rounded-full font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20";
-            }
-
+            const summaryBox = document.getElementById("next-summary-box");
+            const amountLabel = document.getElementById("next-amount-label");
+            const amountEl = document.getElementById("next-amount");
             const tabNextBox = document.getElementById("tab-next");
             const tabNextBtn = document.getElementById("tab-btn-next");
             const nextDueAmount = document.getElementById("next-due-amount");
-            if (hasOverdue) {
+
+            if (currentPaidCount >= 90) {
+                nextBadge.textContent = "مكتمل 🎉";
+                nextBadge.className = "text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
+                summaryBox.className = "bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 transition";
+                amountLabel.textContent = "مبلغ القسط القادم";
+                amountLabel.className = "text-slate-400 font-bold";
+                amountEl.className = "font-extrabold text-white";
+                tabNextBox.className = "bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs flex justify-between items-center transition";
+                nextDueAmount.className = "font-extrabold text-sky-400";
+                tabNextBtn.textContent = "القسط التالي";
+                tabNextBtn.classList.remove("text-rose-300");
+            } else if (hasOverdue) {
+                nextBadge.textContent = `متأخر: #${nextRow.no} (${nextRow.due})`;
+                nextBadge.className = "text-[11px] px-2.5 py-1 rounded-full font-bold bg-rose-500/20 text-rose-200 border border-rose-500/40";
+                summaryBox.className = "bg-rose-950/40 border border-rose-500/40 rounded-2xl p-3.5 space-y-2.5 transition";
+                amountLabel.textContent = "مبلغ القسط المتأخر";
+                amountLabel.className = "text-rose-300 font-bold";
+                amountEl.className = "font-extrabold text-rose-300";
                 tabNextBox.className = "bg-rose-950/50 border border-rose-500/40 rounded-xl p-3 text-xs flex justify-between items-center text-rose-200 transition";
                 nextDueAmount.className = "font-extrabold text-rose-300";
                 tabNextBtn.textContent = "القسط المتأخر";
                 tabNextBtn.classList.add("text-rose-300");
             } else {
+                nextBadge.textContent = `القادم: #${nextRow.no} (${nextRow.due})`;
+                nextBadge.className = "text-[11px] px-2.5 py-1 rounded-full font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20";
+                summaryBox.className = "bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 transition";
+                amountLabel.textContent = "مبلغ القسط القادم";
+                amountLabel.className = "text-slate-400 font-bold";
+                amountEl.className = "font-extrabold text-white";
                 tabNextBox.className = "bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs flex justify-between items-center transition";
                 nextDueAmount.className = "font-extrabold text-sky-400";
                 tabNextBtn.textContent = "القسط التالي";
@@ -493,8 +514,8 @@
                 leftCount === 0 ? "تم الإغلاق" : `${formatRemainingTime(MORTGAGE_END_DATE)} • 27-06-2034`;
 
             document.getElementById("next-due").textContent = nextRow.due;
-            document.getElementById("next-amount").textContent = `${fmt(nextRow.amount)} ر.س`;
-            document.getElementById("next-due-amount").textContent = `${fmt(nextRow.amount)} ر.س`;
+            amountEl.textContent = `${fmt(nextRow.amount)} ر.س`;
+            nextDueAmount.textContent = `${fmt(nextRow.amount)} ر.س`;
             document.getElementById("next-principal").textContent = nextRow.principal !== null ? fmt(nextRow.principal) : "حسب الجدول";
             document.getElementById("next-profit").textContent = nextRow.profit !== null ? fmt(nextRow.profit) : "حسب الجدول";
             document.getElementById("total-remaining-with-profit").textContent = `${fmt(remainingWithProfit)} ر.س`;
