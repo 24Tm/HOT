@@ -118,6 +118,67 @@
                 <button id="undo-installment-btn" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 font-bold py-2.5 px-3 rounded-xl text-xs transition">
                     ↩️ تراجع
                 </button>
+                <button type="button" onclick="toggleMortgageDetails()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                    📑 <span id="details-btn-text">التفاصيل</span>
+                </button>
+            </div>
+
+            <!-- التبويبات (مطوية افتراضياً لراحة العين) -->
+            <div id="mortgage-details" class="hidden pt-3 border-t border-slate-800 space-y-3">
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800 text-xs font-bold">
+                    <button type="button" data-tab="next" class="mortgage-tab py-2 rounded-xl bg-slate-800 text-white transition">القسط التالي</button>
+                    <button type="button" data-tab="years" class="mortgage-tab py-2 rounded-xl text-slate-400 hover:text-white transition">السنوات</button>
+                    <button type="button" data-tab="table" class="mortgage-tab py-2 rounded-xl text-slate-400 hover:text-white transition">جدول 90</button>
+                </div>
+
+                <!-- تبويب القسط التالي -->
+                <div id="tab-next" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">الاستحقاق: <strong id="next-due" class="text-white">27-01-2027</strong></span>
+                        <span id="next-amount" class="font-extrabold text-white">5,067.22 ر.س</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">رأس المال</div>
+                            <div id="next-principal" class="font-extrabold text-emerald-400">2,074.49</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                            <div class="text-[10px] text-slate-400">الربح</div>
+                            <div id="next-profit" class="font-extrabold text-amber-300">2,992.73</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تبويب السنوات -->
+                <div id="tab-years" class="hidden space-y-2 text-xs">
+                    <div id="years-list" class="space-y-2"></div>
+                </div>
+
+                <!-- تبويب جدول 90 -->
+                <div id="tab-table" class="hidden space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex gap-1.5 text-[11px] font-bold">
+                            <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white">الكل</button>
+                            <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">مسدد</button>
+                            <button type="button" data-filter="pending" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">متبقي</button>
+                        </div>
+                        <button type="button" id="jump-current-btn" class="text-[11px] font-bold text-sky-400 hover:underline">القادم</button>
+                    </div>
+                    <div class="max-h-64 overflow-y-auto overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
+                            <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="py-2 px-2">#</th>
+                                    <th class="py-2 px-2">الاستحقاق</th>
+                                    <th class="py-2 px-2">متبقي الأصل</th>
+                                    <th class="py-2 px-2">القسط</th>
+                                    <th class="py-2 px-2">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedule-table-body" class="divide-y divide-slate-800/70"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -145,17 +206,17 @@
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
 
         const KNOWN_ROWS = {
-            1:  { due: "27-01-2027", outstanding: 347925.51, amount: 5067.22 },
-            2:  { due: "27-02-2027", outstanding: 345003.05, amount: 5067.22 },
-            3:  { due: "27-03-2027", outstanding: 341856.76, amount: 5067.22 },
-            15: { due: "27-03-2028", outstanding: 304714.63, amount: 5067.22 },
-            16: { due: "27-04-2028", outstanding: 301525.80, amount: 5067.22 },
-            40: { due: "27-04-2030", outstanding: 218031.73, amount: 5067.22 },
-            41: { due: "27-05-2030", outstanding: 214265.19, amount: 5067.22 },
-            65: { due: "27-05-2032", outstanding: 117219.89, amount: 5067.22 },
-            66: { due: "27-06-2032", outstanding: 112875.26, amount: 5067.22 },
-            89: { due: "27-05-2034", outstanding: 5036.38,   amount: 5067.22 },
-            90: { due: "27-06-2034", outstanding: 0.00,      amount: 5067.42 }
+            1:  { due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
+            2:  { due: "27-02-2027", outstanding: 345003.05, profit: 2144.76, principal: 2922.46, amount: 5067.22 },
+            3:  { due: "27-03-2027", outstanding: 341856.76, profit: 1920.93, principal: 3146.29, amount: 5067.22 },
+            15: { due: "27-03-2028", outstanding: 304714.63, profit: 1776.18, principal: 3291.04, amount: 5067.22 },
+            16: { due: "27-04-2028", outstanding: 301525.80, profit: 1878.39, principal: 3188.83, amount: 5067.22 },
+            40: { due: "27-04-2030", outstanding: 218031.73, profit: 1366.85, principal: 3700.37, amount: 5067.22 },
+            41: { due: "27-05-2030", outstanding: 214265.19, profit: 1300.68, principal: 3766.54, amount: 5067.22 },
+            65: { due: "27-05-2032", outstanding: 117219.89, profit: 725.19,  principal: 4342.03, amount: 5067.22 },
+            66: { due: "27-06-2032", outstanding: 112875.26, profit: 722.59,  principal: 4344.63, amount: 5067.22 },
+            89: { due: "27-05-2034", outstanding: 5036.38,   profit: 59.92,   principal: 5007.30, amount: 5067.22 },
+            90: { due: "27-06-2034", outstanding: 0.00,      profit: 31.04,   principal: 5036.38, amount: 5067.42 }
         };
 
         const SCHEDULE = Array.from({ length: 90 }, (_, i) => {
@@ -167,11 +228,14 @@
                 no,
                 due,
                 outstanding: Math.max(0, Number((350000 - no * (350000 / 90)).toFixed(2))),
+                profit: null,
+                principal: null,
                 amount: no === 90 ? 5067.42 : 5067.22
             };
         });
 
         let currentPaidCount = 0;
+        let currentFilter = "all";
 
         const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const verifyPin = () => {
@@ -179,7 +243,6 @@
             return input && input.split("").join("") === SECRET_HASH.join("");
         };
 
-        // عداد الراتب (27 من كل شهر)
         (() => {
             const today = new Date();
             let y = today.getFullYear(), m = today.getMonth();
@@ -200,6 +263,97 @@
             if (!hidden) document.getElementById("form-container").classList.add("hidden");
             document.getElementById("table-btn-text").textContent = hidden ? "السجل" : "إخفاء";
         };
+
+        window.toggleMortgageDetails = () => {
+            const hidden = document.getElementById("mortgage-details").classList.toggle("hidden");
+            document.getElementById("details-btn-text").textContent = hidden ? "التفاصيل" : "إخفاء";
+        };
+
+        document.querySelectorAll(".mortgage-tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll(".mortgage-tab").forEach(b => {
+                    b.classList.remove("bg-slate-800", "text-white");
+                    b.classList.add("text-slate-400");
+                });
+                btn.classList.add("bg-slate-800", "text-white");
+                btn.classList.remove("text-slate-400");
+                document.getElementById("tab-next").classList.toggle("hidden", tab !== "next");
+                document.getElementById("tab-years").classList.toggle("hidden", tab !== "years");
+                document.getElementById("tab-table").classList.toggle("hidden", tab !== "table");
+            });
+        });
+
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll(".filter-btn").forEach(b => {
+                    b.className = b.dataset.filter === currentFilter
+                        ? "filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white"
+                        : "filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300";
+                });
+                renderScheduleTable();
+            });
+        });
+
+        document.getElementById("jump-current-btn").addEventListener("click", () => {
+            const row = document.getElementById(`sched-row-${Math.min(currentPaidCount + 1, 90)}`);
+            if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        function renderYearsSummary() {
+            const byYear = {};
+            SCHEDULE.forEach(r => {
+                const year = r.due.split("-")[2];
+                if (!byYear[year]) byYear[year] = { total: 0, paid: 0, count: 0 };
+                byYear[year].total += r.amount;
+                byYear[year].count += 1;
+                if (r.no <= currentPaidCount) byYear[year].paid += 1;
+            });
+
+            document.getElementById("years-list").innerHTML = Object.keys(byYear).sort().map(year => {
+                const y = byYear[year];
+                const pct = (y.paid / y.count) * 100;
+                return `
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                        <div class="flex justify-between font-bold">
+                            <span>سنة ${year} <span class="text-slate-400 font-normal">(${y.paid}/${y.count})</span></span>
+                            <span class="text-sky-400">${fmt(y.total)} ر.س</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderScheduleTable() {
+            const filtered = SCHEDULE.filter(r => {
+                const isPaid = r.no <= currentPaidCount;
+                if (currentFilter === "paid") return isPaid;
+                if (currentFilter === "pending") return !isPaid;
+                return true;
+            });
+
+            document.getElementById("schedule-table-body").innerHTML = filtered.map(row => {
+                const isPaid = row.no <= currentPaidCount;
+                const isNext = row.no === currentPaidCount + 1;
+                return `
+                    <tr id="sched-row-${row.no}" class="${isNext ? 'bg-sky-500/10' : isPaid ? 'bg-emerald-500/5 text-slate-400' : ''}">
+                        <td class="py-1.5 px-2 font-bold">${row.no}</td>
+                        <td class="py-1.5 px-2">${row.due}</td>
+                        <td class="py-1.5 px-2">${fmt(row.outstanding)}</td>
+                        <td class="py-1.5 px-2 font-bold">${fmt(row.amount)}</td>
+                        <td class="py-1.5 px-2">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-500/15 text-emerald-400' : isNext ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/10 text-amber-300'}">
+                                ${isPaid ? 'Paid' : isNext ? 'Next' : 'Pending'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
 
         document.getElementById("saving-form").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -250,11 +404,19 @@
             document.getElementById("next-installment-info").textContent =
                 currentPaidCount >= 90 ? "مكتمل 🎉" : `القادم: #${nextRow.no} • ${fmt(nextRow.amount)} ر.س`;
 
+            document.getElementById("next-due").textContent = nextRow.due;
+            document.getElementById("next-amount").textContent = `${fmt(nextRow.amount)} ر.س`;
+            document.getElementById("next-principal").textContent = nextRow.principal !== null ? fmt(nextRow.principal) : "حسب الجدول";
+            document.getElementById("next-profit").textContent = nextRow.profit !== null ? fmt(nextRow.profit) : "حسب الجدول";
+
             const payBtn = document.getElementById("pay-installment-btn");
             const undoBtn = document.getElementById("undo-installment-btn");
             payBtn.disabled = currentPaidCount >= 90;
             undoBtn.disabled = currentPaidCount === 0;
             undoBtn.classList.toggle("opacity-40", currentPaidCount === 0);
+
+            renderYearsSummary();
+            renderScheduleTable();
         }
 
         document.getElementById("pay-installment-btn").addEventListener("click", async () => {
