@@ -366,20 +366,22 @@
 
         function hijriToGregorian(target) {
             const targetKey = target.year * 10000 + target.month * 100 + target.day;
-            let low = new Date(2026, 0, 1).getTime();
-            let high = new Date(2040, 11, 31).getTime();
-            let best = new Date(2034, 6, 15);
-            while (low <= high) {
-                const mid = Math.floor((low + high) / 2);
-                const d = new Date(mid);
-                const h = getHijriParts(d);
+            let cursor = new Date(2033, 0, 1);
+            const end = new Date(2036, 11, 31);
+            let bestDate = new Date(2034, 7, 1);
+
+            while (cursor <= end) {
+                const h = getHijriParts(cursor);
                 const key = h.year * 10000 + h.month * 100 + h.day;
-                best = d;
-                if (key === targetKey) break;
-                if (key < targetKey) low = mid + 86400000;
-                else high = mid - 86400000;
+                if (key === targetKey) {
+                    return new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+                }
+                if (key < targetKey) {
+                    bestDate = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+                }
+                cursor.setDate(cursor.getDate() + 1);
             }
-            return best;
+            return bestDate;
         }
 
         function diffYMD(fromDate, toDate) {
@@ -432,14 +434,14 @@
             const diffDays = Math.round((retDate - endLoan) / 86400000);
             if (diffDays > 0) {
                 const gapYMD = diffYMD(endLoan, retDate);
-                gapEl.textContent = `ينتهي القسط قبل التقاعد بـ ${formatYMD(gapYMD)}`;
+                gapEl.textContent = `مطمئن: يقفل القسط قبل التقاعد بـ ${formatYMD(gapYMD)}`;
                 gapEl.className = "font-extrabold text-emerald-300";
             } else if (diffDays < 0) {
                 const gapYMD = diffYMD(retDate, endLoan);
                 gapEl.textContent = `يمتد القسط بعد التقاعد بـ ${formatYMD(gapYMD)}`;
                 gapEl.className = "font-extrabold text-amber-300";
             } else {
-                gapEl.textContent = "ينتهي القسط والتقاعد في نفس الفترة";
+                gapEl.textContent = "يقفل القسط في نفس يوم التقاعد";
                 gapEl.className = "font-extrabold text-sky-300";
             }
         }
