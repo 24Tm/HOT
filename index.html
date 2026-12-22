@@ -20,8 +20,8 @@
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-sm border border-emerald-500/20">🏦</div>
                 <div>
-                    <h1 class="text-xs sm:text-sm font-extrabold text-white leading-tight">الادخار والتمويل العقاري</h1>
-                    <p class="text-[10px] text-slate-400">الراجحي • يبدأ 2027/01/27 • تقاعد 1456/3/5 • القسط يقفل قبل التقاعد (~3 أشهر)</p>
+                    <h1 class="text-xs sm:text-sm font-extrabold text-white leading-tight">الادخار والتمويل العقاري • عقد 660000082574</h1>
+                    <p class="text-[10px] text-slate-400">الراجحي • أول قسط 2027/01/27 • آخر قسط 2034/06/27 • الرسوم الإدارية (4,025.00) مسددة ✅</p>
                 </div>
             </div>
             <div id="salary-countdown" class="bg-emerald-500/10 text-emerald-400 text-[11px] px-3 py-1 rounded-full font-bold border border-emerald-500/20">
@@ -109,11 +109,16 @@
 
             <!-- بطاقة التمويل العقاري -->
             <section class="bg-slate-900 rounded-3xl p-4 border border-sky-500/25 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-xs font-extrabold text-sky-300">🏠 التمويل (90 قسطاً)</h2>
-                    <span id="next-installment-badge" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20">
-                        القادم: #1 (27-01-2027)
-                    </span>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs font-extrabold text-sky-300">🏠 التمويل (90 قسطاً • APR 7.74%)</h2>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                            الرسوم: مسددة ✅
+                        </span>
+                        <span id="next-installment-badge" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-sky-500/10 text-sky-300 border border-sky-500/20">
+                            القادم: #1 (27-01-2027)
+                        </span>
+                    </div>
                 </div>
 
                 <!-- شريط نهاية الأقساط -->
@@ -249,44 +254,112 @@
 
         const TARGET_GOAL = 500000;
         const TOTAL_FINANCE_WITH_PROFIT = 456050.00;
+        const MANAGEMENT_FEES = 4025.00;
+        const MANAGEMENT_FEES_PAID = true;
+        const TOTAL_PAYABLE_WITH_FEES = 460075.00;
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
-        const MORTGAGE_END_DATE = new Date(2034, 5, 27);
+        const MORTGAGE_END_DATE = new Date(2034, 5, 27); // 27-06-2034
 
-        const KNOWN_ROWS = {
-            1:  { due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
-            2:  { due: "27-02-2027", outstanding: 345003.05, profit: 2144.76, principal: 2922.46, amount: 5067.22 },
-            3:  { due: "27-03-2027", outstanding: 341856.76, profit: 1920.93, principal: 3146.29, amount: 5067.22 },
-            15: { due: "27-03-2028", outstanding: 304714.63, profit: 1776.18, principal: 3291.04, amount: 5067.22 },
-            16: { due: "27-04-2028", outstanding: 301525.80, profit: 1878.39, principal: 3188.83, amount: 5067.22 },
-            40: { due: "27-04-2030", outstanding: 218031.73, profit: 1366.85, principal: 3700.37, amount: 5067.22 },
-            41: { due: "27-05-2030", outstanding: 214265.19, profit: 1300.68, principal: 3766.54, amount: 5067.22 },
-            65: { due: "27-05-2032", outstanding: 117219.89, profit: 725.19,  principal: 4342.03, amount: 5067.22 },
-            66: { due: "27-06-2032", outstanding: 112875.26, profit: 722.59,  principal: 4344.63, amount: 5067.22 },
-            89: { due: "27-05-2034", outstanding: 5036.38,   profit: 59.92,   principal: 5007.30, amount: 5067.22 },
-            90: { due: "27-06-2034", outstanding: 0.00,      profit: 31.04,   principal: 5036.38, amount: 5067.42 }
-        };
-
-        const SCHEDULE = Array.from({ length: 90 }, (_, i) => {
-            const no = i + 1;
-            if (KNOWN_ROWS[no]) return { no, ...KNOWN_ROWS[no] };
-            const d = new Date(2027, i, 27);
-            const due = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
-            return {
-                no,
-                due,
-                outstanding: Math.max(0, Number((350000 - no * (350000 / 90)).toFixed(2))),
-                profit: null,
-                principal: null,
-                amount: no === 90 ? 5067.42 : 5067.22
-            };
-        });
+        // جدول السداد الرسمي الكامل (90 قسطاً - عقد 660000082574)
+        const SCHEDULE = [
+            { no: 1,  due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
+            { no: 2,  due: "27-02-2027", outstanding: 345003.05, profit: 2144.76, principal: 2922.46, amount: 5067.22 },
+            { no: 3,  due: "27-03-2027", outstanding: 341856.76, profit: 1920.93, principal: 3146.29, amount: 5067.22 },
+            { no: 4,  due: "27-04-2027", outstanding: 338896.89, profit: 2107.35, principal: 2959.87, amount: 5067.22 },
+            { no: 5,  due: "27-05-2027", outstanding: 335851.38, profit: 2021.71, principal: 3045.51, amount: 5067.22 },
+            { no: 6,  due: "27-06-2027", outstanding: 332854.49, profit: 2070.33, principal: 2996.89, amount: 5067.22 },
+            { no: 7,  due: "27-07-2027", outstanding: 329772.94, profit: 1985.67, principal: 3081.55, amount: 5067.22 },
+            { no: 8,  due: "27-08-2027", outstanding: 326738.58, profit: 2032.86, principal: 3034.36, amount: 5067.22 },
+            { no: 9,  due: "27-09-2027", outstanding: 323685.51, profit: 2014.15, principal: 3053.07, amount: 5067.22 },
+            { no: 10, due: "27-10-2027", outstanding: 320549.26, profit: 1930.97, principal: 3136.25, amount: 5067.22 },
+            { no: 11, due: "27-11-2027", outstanding: 317458.04, profit: 1976.00, principal: 3091.22, amount: 5067.22 },
+            { no: 12, due: "27-12-2027", outstanding: 314284.64, profit: 1893.82, principal: 3173.40, amount: 5067.22 },
+            { no: 13, due: "27-01-2028", outstanding: 311154.80, profit: 1937.38, principal: 3129.84, amount: 5067.22 },
+            { no: 14, due: "27-02-2028", outstanding: 308005.67, profit: 1918.09, principal: 3149.13, amount: 5067.22 },
+            { no: 15, due: "27-03-2028", outstanding: 304714.63, profit: 1776.18, principal: 3291.04, amount: 5067.22 },
+            { no: 16, due: "27-04-2028", outstanding: 301525.80, profit: 1878.39, principal: 3188.83, amount: 5067.22 },
+            { no: 17, due: "27-05-2028", outstanding: 298257.35, profit: 1798.77, principal: 3268.45, amount: 5067.22 },
+            { no: 18, due: "27-06-2028", outstanding: 295028.71, profit: 1838.58, principal: 3228.64, amount: 5067.22 },
+            { no: 19, due: "27-07-2028", outstanding: 291721.50, profit: 1760.01, principal: 3307.21, amount: 5067.22 },
+            { no: 20, due: "27-08-2028", outstanding: 288452.57, profit: 1798.29, principal: 3268.93, amount: 5067.22 },
+            { no: 21, due: "27-09-2028", outstanding: 285163.49, profit: 1778.14, principal: 3289.08, amount: 5067.22 },
+            { no: 22, due: "27-10-2028", outstanding: 281797.43, profit: 1701.16, principal: 3366.06, amount: 5067.22 },
+            { no: 23, due: "27-11-2028", outstanding: 278467.33, profit: 1737.12, principal: 3330.10, amount: 5067.22 },
+            { no: 24, due: "27-12-2028", outstanding: 275061.33, profit: 1661.22, principal: 3406.00, amount: 5067.22 },
+            { no: 25, due: "27-01-2029", outstanding: 271689.70, profit: 1695.59, principal: 3371.63, amount: 5067.22 },
+            { no: 26, due: "27-02-2029", outstanding: 268297.29, profit: 1674.81, principal: 3392.41, amount: 5067.22 },
+            { no: 27, due: "27-03-2029", outstanding: 264723.91, profit: 1493.84, principal: 3573.38, amount: 5067.22 },
+            { no: 28, due: "27-04-2029", outstanding: 261288.56, profit: 1631.87, principal: 3435.35, amount: 5067.22 },
+            { no: 29, due: "27-05-2029", outstanding: 257780.07, profit: 1558.73, principal: 3508.49, amount: 5067.22 },
+            { no: 30, due: "27-06-2029", outstanding: 254301.91, profit: 1589.06, principal: 3478.16, amount: 5067.22 },
+            { no: 31, due: "27-07-2029", outstanding: 250751.75, profit: 1517.06, principal: 3550.16, amount: 5067.22 },
+            { no: 32, due: "27-08-2029", outstanding: 247230.27, profit: 1545.74, principal: 3521.48, amount: 5067.22 },
+            { no: 33, due: "27-09-2029", outstanding: 243687.08, profit: 1524.03, principal: 3543.19, amount: 5067.22 },
+            { no: 34, due: "27-10-2029", outstanding: 240073.59, profit: 1453.73, principal: 3613.49, amount: 5067.22 },
+            { no: 35, due: "27-11-2029", outstanding: 236486.28, profit: 1479.91, principal: 3587.31, amount: 5067.22 },
+            { no: 36, due: "27-12-2029", outstanding: 232829.83, profit: 1410.77, principal: 3656.45, amount: 5067.22 },
+            { no: 37, due: "27-01-2030", outstanding: 229197.87, profit: 1435.26, principal: 3631.96, amount: 5067.22 },
+            { no: 38, due: "27-02-2030", outstanding: 225543.52, profit: 1412.87, principal: 3654.35, amount: 5067.22 },
+            { no: 39, due: "27-03-2030", outstanding: 221732.10, profit: 1255.80, principal: 3811.42, amount: 5067.22 },
+            { no: 40, due: "27-04-2030", outstanding: 218031.73, profit: 1366.85, principal: 3700.37, amount: 5067.22 },
+            { no: 41, due: "27-05-2030", outstanding: 214265.19, profit: 1300.68, principal: 3766.54, amount: 5067.22 },
+            { no: 42, due: "27-06-2030", outstanding: 210518.79, profit: 1320.82, principal: 3746.40, amount: 5067.22 },
+            { no: 43, due: "27-07-2030", outstanding: 206707.43, profit: 1255.86, principal: 3811.36, amount: 5067.22 },
+            { no: 44, due: "27-08-2030", outstanding: 202914.44, profit: 1274.23, principal: 3792.99, amount: 5067.22 },
+            { no: 45, due: "27-09-2030", outstanding: 199098.07, profit: 1250.85, principal: 3816.37, amount: 5067.22 },
+            { no: 46, due: "27-10-2030", outstanding: 195218.58, profit: 1187.73, principal: 3879.49, amount: 5067.22 },
+            { no: 47, due: "27-11-2030", outstanding: 191354.77, profit: 1203.41, principal: 3863.81, amount: 5067.22 },
+            { no: 48, due: "27-12-2030", outstanding: 187429.09, profit: 1141.54, principal: 3925.68, amount: 5067.22 },
+            { no: 49, due: "27-01-2031", outstanding: 183517.26, profit: 1155.39, principal: 3911.83, amount: 5067.22 },
+            { no: 50, due: "27-02-2031", outstanding: 179581.32, profit: 1131.28, principal: 3935.94, amount: 5067.22 },
+            { no: 51, due: "27-03-2031", outstanding: 175513.98, profit: 999.88,  principal: 4067.34, amount: 5067.22 },
+            { no: 52, due: "27-04-2031", outstanding: 171528.70, profit: 1081.94, principal: 3985.28, amount: 5067.22 },
+            { no: 53, due: "27-05-2031", outstanding: 167484.75, profit: 1023.27, principal: 4043.95, amount: 5067.22 },
+            { no: 54, due: "27-06-2031", outstanding: 163449.98, profit: 1032.45, principal: 4034.77, amount: 5067.22 },
+            { no: 55, due: "27-07-2031", outstanding: 159357.83, profit: 975.07,  principal: 4092.15, amount: 5067.22 },
+            { no: 56, due: "27-08-2031", outstanding: 155272.96, profit: 982.35,  principal: 4084.87, amount: 5067.22 },
+            { no: 57, due: "27-09-2031", outstanding: 151162.91, profit: 957.17,  principal: 4110.05, amount: 5067.22 },
+            { no: 58, due: "27-10-2031", outstanding: 146997.46, profit: 901.77,  principal: 4165.45, amount: 5067.22 },
+            { no: 59, due: "27-11-2031", outstanding: 142836.39, profit: 906.15,  principal: 4161.07, amount: 5067.22 },
+            { no: 60, due: "27-12-2031", outstanding: 138621.27, profit: 852.10,  principal: 4215.12, amount: 5067.22 },
+            { no: 61, due: "27-01-2032", outstanding: 134408.57, profit: 854.52,  principal: 4212.70, amount: 5067.22 },
+            { no: 62, due: "27-02-2032", outstanding: 130169.90, profit: 828.55,  principal: 4238.67, amount: 5067.22 },
+            { no: 63, due: "27-03-2032", outstanding: 125853.33, profit: 750.65,  principal: 4316.57, amount: 5067.22 },
+            { no: 64, due: "27-04-2032", outstanding: 121561.92, profit: 775.81,  principal: 4291.41, amount: 5067.22 },
+            { no: 65, due: "27-05-2032", outstanding: 117219.89, profit: 725.19,  principal: 4342.03, amount: 5067.22 },
+            { no: 66, due: "27-06-2032", outstanding: 112875.26, profit: 722.59,  principal: 4344.63, amount: 5067.22 },
+            { no: 67, due: "27-07-2032", outstanding: 108481.40, profit: 673.36,  principal: 4393.86, amount: 5067.22 },
+            { no: 68, due: "27-08-2032", outstanding: 104082.90, profit: 668.72,  principal: 4398.50, amount: 5067.22 },
+            { no: 69, due: "27-09-2032", outstanding: 99657.29,  profit: 641.61,  principal: 4425.61, amount: 5067.22 },
+            { no: 70, due: "27-10-2032", outstanding: 95184.58,  profit: 594.51,  principal: 4472.71, amount: 5067.22 },
+            { no: 71, due: "27-11-2032", outstanding: 90704.12,  profit: 586.76,  principal: 4480.46, amount: 5067.22 },
+            { no: 72, due: "27-12-2032", outstanding: 86178.00,  profit: 541.10,  principal: 4526.12, amount: 5067.22 },
+            { no: 73, due: "27-01-2033", outstanding: 81642.02,  profit: 531.24,  principal: 4535.98, amount: 5067.22 },
+            { no: 74, due: "27-02-2033", outstanding: 77078.08,  profit: 503.28,  principal: 4563.94, amount: 5067.22 },
+            { no: 75, due: "27-03-2033", outstanding: 72440.02,  profit: 429.16,  principal: 4638.06, amount: 5067.22 },
+            { no: 76, due: "27-04-2033", outstanding: 67819.35,  profit: 446.55,  principal: 4620.67, amount: 5067.22 },
+            { no: 77, due: "27-05-2033", outstanding: 63156.71,  profit: 404.58,  principal: 4662.64, amount: 5067.22 },
+            { no: 78, due: "27-06-2033", outstanding: 58478.81,  profit: 389.32,  principal: 4677.90, amount: 5067.22 },
+            { no: 79, due: "27-07-2033", outstanding: 53760.45,  profit: 348.86,  principal: 4718.36, amount: 5067.22 },
+            { no: 80, due: "27-08-2033", outstanding: 49024.63,  profit: 331.40,  principal: 4735.82, amount: 5067.22 },
+            { no: 81, due: "27-09-2033", outstanding: 44259.62,  profit: 302.21,  principal: 4765.01, amount: 5067.22 },
+            { no: 82, due: "27-10-2033", outstanding: 39456.43,  profit: 264.03,  principal: 4803.19, amount: 5067.22 },
+            { no: 83, due: "27-11-2033", outstanding: 34632.44,  profit: 243.23,  principal: 4823.99, amount: 5067.22 },
+            { no: 84, due: "27-12-2033", outstanding: 29771.82,  profit: 206.60,  principal: 4860.62, amount: 5067.22 },
+            { no: 85, due: "27-01-2034", outstanding: 24888.13,  profit: 183.53,  principal: 4883.69, amount: 5067.22 },
+            { no: 86, due: "27-02-2034", outstanding: 19974.33,  profit: 153.42,  principal: 4913.80, amount: 5067.22 },
+            { no: 87, due: "27-03-2034", outstanding: 15018.32,  profit: 111.21,  principal: 4956.01, amount: 5067.22 },
+            { no: 88, due: "27-04-2034", outstanding: 10043.68,  profit: 92.58,   principal: 4974.64, amount: 5067.22 },
+            { no: 89, due: "27-05-2034", outstanding: 5036.38,   profit: 59.92,   principal: 5007.30, amount: 5067.22 },
+            { no: 90, due: "27-06-2034", outstanding: 0.00,      profit: 31.04,   principal: 5036.38, amount: 5067.42 }
+        ];
 
         const STAGES = [
-            { title: "المرحلة 1", from: 1,  to: 18 },
-            { title: "المرحلة 2", from: 19, to: 36 },
-            { title: "المرحلة 3", from: 37, to: 54 },
-            { title: "المرحلة 4", from: 55, to: 72 },
-            { title: "المرحلة 5", from: 73, to: 90 }
+            { title: "المرحلة 1", from: 1,  to: 18, range: "27-01-2027 → 27-06-2028", sum: 91210.00 },
+            { title: "المرحلة 2", from: 19, to: 36, range: "27-07-2028 → 27-12-2029", sum: 91210.00 },
+            { title: "المرحلة 3", from: 37, to: 54, range: "27-01-2030 → 27-06-2031", sum: 91210.00 },
+            { title: "المرحلة 4", from: 55, to: 72, range: "27-07-2031 → 27-12-2032", sum: 91210.00 },
+            { title: "المرحلة 5", from: 73, to: 90, range: "27-01-2033 → 27-06-2034", sum: 91210.20 }
         ];
 
         let currentPaidCount = 0;
@@ -396,7 +469,6 @@
                 const paid = rows.filter(r => r.no <= currentPaidCount).length;
                 const overdue = rows.filter(r => r.no > currentPaidCount && parseDueDate(r.due) < today).length;
                 const pct = (paid / total) * 100;
-                const stageSum = rows.reduce((acc, r) => acc + r.amount, 0);
 
                 const boxClass = overdue > 0
                     ? "bg-rose-950/40 border-rose-500/40 text-rose-200"
@@ -409,8 +481,8 @@
                 return `
                     <div class="border rounded-xl p-2 space-y-1 ${boxClass}">
                         <div class="flex justify-between items-center text-[11px] font-bold">
-                            <span>${stage.title} <span class="text-slate-400 font-normal">(#${stage.from}–#${stage.to})</span></span>
-                            <span>${statusText} • ${fmt(stageSum)}</span>
+                            <span>${stage.title} <span class="text-slate-400 font-normal">(${stage.range})</span></span>
+                            <span>${statusText} • ${fmt(stage.sum)}</span>
                         </div>
                         <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
                             <div class="${barClass} h-full rounded-full transition-all duration-500" style="width: ${pct.toFixed(1)}%"></div>
@@ -534,8 +606,8 @@
             document.getElementById("next-due").textContent = nextRow.due;
             amountEl.textContent = fmt(nextRow.amount);
             nextDueAmount.textContent = `${fmt(nextRow.amount)} ر.س`;
-            document.getElementById("next-principal").textContent = nextRow.principal !== null ? Math.round(nextRow.principal).toLocaleString("en-US") : "جدول";
-            document.getElementById("next-profit").textContent = nextRow.profit !== null ? Math.round(nextRow.profit).toLocaleString("en-US") : "جدول";
+            document.getElementById("next-principal").textContent = Math.round(nextRow.principal).toLocaleString("en-US");
+            document.getElementById("next-profit").textContent = Math.round(nextRow.profit).toLocaleString("en-US");
             document.getElementById("total-remaining-with-profit").textContent = fmt(remainingWithProfit);
             document.getElementById("next-outstanding").textContent = fmt(nextRow.outstanding);
 
