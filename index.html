@@ -3,60 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الادخار والأقساط</title>
+    <title>الادخار والتمويل العقاري</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background:
+                radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
+                radial-gradient(circle at 0% 100%, rgba(14, 165, 233, 0.08), transparent 38%),
+                #060b14;
+        }
         .tabular-nums { font-variant-numeric: tabular-nums; }
+        .bank-card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 17, 30, 0.98) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.85);
+        }
         .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
         .scroll-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     </style>
 </head>
-<body class="bg-slate-950 min-h-screen pb-8 text-slate-100 tabular-nums antialiased">
+<body class="min-h-screen pb-10 text-slate-100 tabular-nums antialiased">
 
-    <div class="max-w-5xl mx-auto p-3 sm:p-4 space-y-2.5">
+    <div class="max-w-5xl mx-auto p-3 sm:p-5 space-y-3">
 
         <!-- 1. العد التنازلي والمدة + زر تفاصيل العقد المطوي -->
-        <section class="bg-slate-900 rounded-xl px-4 py-3 border border-slate-800 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span id="today-badge" class="bg-slate-800 text-slate-200 px-2.5 py-1 rounded-md font-semibold border border-slate-700">اليوم: ...</span>
-                    <span id="salary-countdown" class="bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-md font-semibold border border-emerald-500/20">الراتب: ...</span>
-                    <span id="retirement-countdown" class="bg-amber-500/10 text-amber-300 px-2.5 py-1 rounded-md font-semibold border border-amber-500/20">التقاعد: ...</span>
+        <section class="bank-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-400/25 flex items-center justify-center text-emerald-300 font-bold text-xs tracking-wider">
+                        ARB
+                    </div>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">متابعة الادخار والأقساط</div>
+                        <div id="today-badge" class="text-[11px] text-slate-400">اليوم: ...</div>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span id="end-countdown" class="font-semibold text-sky-300">نهاية القسط: ...</span>
-                    <button id="toggle-contract-btn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-md text-[11px] font-semibold border border-slate-700 transition">
+
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    <span id="salary-countdown" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">الراتب: ...</span>
+                    <span id="retirement-countdown" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25">التقاعد: ...</span>
+                    <span id="end-countdown" class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/25">نهاية القسط: ...</span>
+                    <button id="toggle-contract-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition">
                         تفاصيل العقد
                     </button>
                 </div>
             </div>
 
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div id="timeline-bar" class="h-full bg-gradient-to-l from-emerald-500 via-sky-500 to-indigo-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="space-y-1">
+                <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+                    <div id="timeline-bar" class="h-full bg-gradient-to-l from-emerald-400 via-teal-400 to-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400">
+                    <span>العقد: 2026/12/15</span>
+                    <span>التقاعد: 1456/03/05</span>
+                    <span>آخر قسط: 2034/06/27</span>
+                </div>
             </div>
 
             <!-- تفاصيل العقد المطوية -->
-            <div id="contract-drawer" class="hidden pt-2 border-t border-slate-800 space-y-2.5 text-[11px]">
+            <div id="contract-drawer" class="hidden pt-3 border-t border-slate-800/90 space-y-3 text-[11px]">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
                         <div class="text-slate-400 text-[10px]">رقم العقد</div>
-                        <div class="font-semibold text-white">660000082574</div>
+                        <div class="font-semibold text-white mt-0.5">660000082574</div>
                     </div>
-                    <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
                         <div class="text-slate-400 text-[10px]">الرسوم الإدارية</div>
-                        <div class="font-semibold text-emerald-400">4,025.00 مسددة</div>
+                        <div class="font-semibold text-emerald-400 mt-0.5">4,025.00 مسددة</div>
                     </div>
-                    <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
                         <div class="text-slate-400 text-[10px]">أول / آخر قسط</div>
-                        <div class="font-semibold text-white">2027/01/27 → 2034/06/27</div>
+                        <div class="font-semibold text-white mt-0.5">2027/01/27 → 2034/06/27</div>
                     </div>
-                    <div class="bg-slate-950 rounded-lg p-2.5 border border-slate-800">
+                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
                         <div class="text-slate-400 text-[10px]">التقاعد (52 سنة)</div>
-                        <div class="font-semibold text-amber-300">1456/03/05 (~2034/05/23)</div>
+                        <div class="font-semibold text-amber-300 mt-0.5">1456/03/05</div>
                     </div>
                 </div>
 
@@ -67,21 +92,21 @@
                         <button type="button" data-info="note" class="info-tab px-2.5 py-1 rounded-md text-slate-400 hover:text-white">ملاحظة المدة</button>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span id="sync-status" class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-emerald-400 border border-slate-700">متصل</span>
+                        <span id="sync-status" class="text-[10px] px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400 border border-slate-700">متصل</span>
                         <button id="export-csv-btn" type="button" class="text-[10px] px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">تصدير CSV</button>
                     </div>
                 </div>
 
                 <div id="info-stages" class="space-y-1.5"></div>
                 <div id="info-years" class="hidden space-y-1.5"></div>
-                <div id="info-note" class="hidden bg-slate-950 rounded-lg p-2.5 border border-slate-800 text-slate-300 leading-relaxed">
-                    تاريخ التقاعد التقديري (1456/03/05 ≈ 2034/05/23) يسبق آخر قسط (2034/06/27) بحوالي شهر واحد فقط. راجع بند السداد المبكر أو التسوية عند التقاعد مع البنك.
+                <div id="info-note" class="hidden bg-slate-950/75 rounded-xl p-3 border border-slate-800 text-slate-300 leading-relaxed">
+                    مقارنة المواعيد تعتمد على التاريخ المرجعي المعتمد في جهة عملك. راجع تسوية القسط الأخير (#90 بتاريخ 2034/06/27 ≈ 1456/04/10) مع البنك عند اقتراب التقاعد.
                 </div>
             </div>
         </section>
 
         <!-- تنبيه الأقساط المستحقة -->
-        <div id="overdue-alert" class="hidden bg-rose-500/10 border border-rose-500/40 text-rose-200 rounded-lg px-3.5 py-2 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+        <div id="overdue-alert" class="hidden bg-rose-950/60 border border-rose-500/40 text-rose-200 rounded-xl px-4 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
             <span id="overdue-alert-text">توجد أقساط مستحقة لم تُعتمد</span>
             <div class="flex items-center gap-2">
                 <span id="overdue-count-badge" class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-md">0</span>
@@ -95,16 +120,16 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
 
             <!-- الادخار -->
-            <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-bold text-white">الادخار</h2>
-                    <span class="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-md font-semibold">الهدف: 500,000</span>
+            <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+                    <h2 class="text-xs sm:text-sm font-bold text-white">الادخار</h2>
+                    <span class="text-[10px] bg-emerald-500/12 text-emerald-300 border border-emerald-500/25 px-2.5 py-0.5 rounded-md font-semibold">الهدف 500,000</span>
                 </div>
 
-                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex items-end justify-between gap-3">
                     <div>
-                        <div class="text-[10px] text-slate-400 mb-0.5">الإجمالي الحالي</div>
-                        <div class="text-2xl sm:text-3xl font-bold text-emerald-400 leading-tight">
+                        <div class="text-[10px] text-slate-400 mb-1">الإجمالي الحالي</div>
+                        <div class="text-2xl sm:text-3xl font-bold text-emerald-400 leading-none">
                             <span id="total-savings">0.00</span> <span class="text-xs font-medium text-slate-400">ر.س</span>
                         </div>
                     </div>
@@ -114,9 +139,9 @@
                     </div>
                 </div>
 
-                <div class="space-y-1">
-                    <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div id="progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                <div class="space-y-1.5">
+                    <div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-emerald-400 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
                     </div>
                     <div class="flex justify-between text-[10px] text-slate-400">
                         <span id="savings-eta">مدة الهدف: —</span>
@@ -125,13 +150,13 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="toggle-form-btn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-3 rounded-lg text-xs transition">إضافة حركة</button>
-                    <button id="toggle-savings-table-btn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-lg text-xs border border-slate-700 transition">
+                    <button id="toggle-form-btn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-3 rounded-xl text-xs transition">إضافة حركة</button>
+                    <button id="toggle-savings-table-btn" type="button" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-xl text-xs border border-slate-700 transition">
                         <span id="table-btn-text">السجل</span>
                     </button>
                 </div>
 
-                <div id="form-container" class="bg-slate-950/80 rounded-xl p-3 border border-slate-800 hidden">
+                <div id="form-container" class="bg-slate-950/85 rounded-xl p-3 border border-slate-800 hidden">
                     <form id="saving-form" class="space-y-2">
                         <div class="grid grid-cols-3 gap-1.5">
                             <select id="action-type" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
@@ -145,7 +170,7 @@
                     </form>
                 </div>
 
-                <div id="table-container" class="bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800 hidden">
+                <div id="table-container" class="bg-slate-950/85 rounded-xl overflow-hidden border border-slate-800 hidden">
                     <div class="overflow-x-auto max-h-44 overflow-y-auto scroll-thin">
                         <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
                             <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 sticky top-0">
@@ -164,70 +189,71 @@
             </section>
 
             <!-- القسط -->
-            <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <h2 class="text-xs font-bold text-white">القسط (90 قسطاً)</h2>
+            <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-800/80 pb-2.5">
+                    <h2 class="text-xs sm:text-sm font-bold text-white">القسط</h2>
                     <div class="flex items-center gap-1.5">
                         <span id="scheduled-compare-badge" class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-slate-800 text-slate-300 border border-slate-700">معتمد: 0 | مستحق: 0</span>
-                        <span id="next-installment-badge" class="text-[10px] px-2.5 py-0.5 rounded-md font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/20">القادم: #1</span>
+                        <span id="next-installment-badge" class="text-[10px] px-2.5 py-0.5 rounded-md font-semibold bg-sky-500/12 text-sky-300 border border-sky-500/25">القادم: #1</span>
                     </div>
                 </div>
 
-                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
                     <div class="flex justify-between text-[11px] font-semibold">
                         <span class="text-slate-300">المتبقي: <strong id="mortgage-remaining-label" class="text-white">90 قسط</strong></span>
                         <span id="mortgage-paid-label" class="text-slate-400 font-normal">المسدد: 0 / 90</span>
                     </div>
-                    <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div id="mortgage-progress-bar" class="bg-sky-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
+                        <div id="mortgage-progress-bar" class="bg-sky-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <div id="next-summary-box" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 grid grid-cols-2 gap-2 transition">
-                    <div class="bg-slate-900 rounded-lg p-2.5 border border-slate-800">
-                        <div class="text-[10px] text-slate-400 mb-0.5">القسط القادم</div>
-                        <div id="next-amount" class="text-lg sm:text-xl font-bold text-white leading-tight">5,067.22</div>
+                <div id="next-summary-box" class="grid grid-cols-2 gap-2 transition">
+                    <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/90">
+                        <div class="text-[10px] text-slate-400 mb-1">القسط القادم</div>
+                        <div id="next-amount" class="text-lg sm:text-xl font-bold text-white leading-none">5,067.22</div>
                     </div>
-                    <div class="bg-slate-900 rounded-lg p-2.5 border border-slate-800">
-                        <div class="text-[10px] text-slate-400 mb-0.5">متبقي الأقساط</div>
-                        <div id="total-remaining-with-profit" class="text-lg sm:text-xl font-bold text-sky-400 leading-tight">456,050.00</div>
+                    <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/90">
+                        <div class="text-[10px] text-slate-400 mb-1">متبقي الأقساط</div>
+                        <div id="total-remaining-with-profit" class="text-lg sm:text-xl font-bold text-sky-400 leading-none">456,050.00</div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="pay-installment-btn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2 px-3 rounded-lg text-xs transition">اعتماد قسط</button>
-                    <button id="undo-installment-btn" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 font-semibold py-2 px-3 rounded-lg text-xs transition">تراجع</button>
+                    <button id="pay-installment-btn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2 px-3 rounded-xl text-xs transition">اعتماد قسط</button>
+                    <button id="undo-installment-btn" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 font-semibold py-2 px-3 rounded-xl text-xs transition">تراجع</button>
                 </div>
             </section>
         </div>
 
         <!-- 4. جدول الأقساط -->
-        <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
                 <div class="flex items-center gap-2">
                     <h2 class="text-xs sm:text-sm font-bold text-white">جدول الأقساط</h2>
-                    <span id="schedule-summary-badge" class="text-[10px] px-2.5 py-0.5 rounded-md font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">0 / 90 مسدد</span>
+                    <span id="schedule-summary-badge" class="text-[10px] px-2.5 py-0.5 rounded-md font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-500/25">0 / 90 مسدد</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] font-semibold">
-                    <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-md bg-sky-600 text-white">الكل</button>
-                    <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">المسدد</button>
-                    <button type="button" data-filter="overdue" class="filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">المتأخر</button>
+                    <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white">الكل</button>
+                    <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">المسدد</button>
+                    <button type="button" data-filter="overdue" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">المتأخر</button>
                 </div>
             </div>
 
-            <div class="rounded-xl border border-slate-800 overflow-hidden">
-                <div class="overflow-x-auto max-h-[420px] overflow-y-auto scroll-thin">
+            <div class="rounded-xl border border-slate-800/90 overflow-hidden bg-slate-950/60">
+                <div class="overflow-x-auto max-h-[440px] overflow-y-auto scroll-thin">
                     <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
                         <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
                             <tr>
-                                <th class="py-2 px-2.5 font-semibold">#</th>
-                                <th class="py-2 px-2.5 font-semibold">الاستحقاق</th>
-                                <th class="py-2 px-2.5 font-semibold">متبقي الأصل</th>
-                                <th class="py-2 px-2.5 font-semibold">القسط</th>
-                                <th class="py-2 px-2.5 font-semibold">الحالة</th>
+                                <th class="py-2.5 px-3 font-semibold">#</th>
+                                <th class="py-2.5 px-3 font-semibold">الاستحقاق (م)</th>
+                                <th class="py-2.5 px-3 font-semibold">الهجري (تقريبي)</th>
+                                <th class="py-2.5 px-3 font-semibold">متبقي الأصل</th>
+                                <th class="py-2.5 px-3 font-semibold">القسط</th>
+                                <th class="py-2.5 px-3 font-semibold">الحالة</th>
                             </tr>
                         </thead>
-                        <tbody id="schedule-table-body" class="divide-y divide-slate-800/70"></tbody>
+                        <tbody id="schedule-table-body" class="divide-y divide-slate-800/60"></tbody>
                     </table>
                 </div>
             </div>
@@ -256,7 +282,7 @@
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
         const CONTRACT_START_DATE = new Date(2026, 11, 15);
         const MORTGAGE_END_DATE = new Date(2034, 5, 27);
-        const RETIREMENT_APPROX_DATE = new Date(2034, 4, 23); // ~1456/03/05
+        const RETIREMENT_APPROX_DATE = new Date(2034, 4, 23);
 
         const SCHEDULE = [
             { no: 1,  due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
@@ -373,6 +399,24 @@
             return d;
         }
 
+        function toHijriApprox(dueStr) {
+            const d = parseDueDate(dueStr);
+            let y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+            if (m <= 2) { y -= 1; m += 12; }
+            const a = Math.floor(y / 100);
+            const b = 2 - a + Math.floor(a / 4);
+            const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
+            let l = jd - 1948440 + 10632;
+            const n = Math.floor((l - 1) / 10631);
+            l = l - 10631 * n + 354;
+            const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+            l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+            const hm = Math.floor((24 * l) / 709);
+            const hd = l - Math.floor((709 * hm) / 24);
+            const hy = 30 * n + j - 30;
+            return `${hy}/${String(hm).padStart(2, "0")}/${String(hd).padStart(2, "0")}`;
+        }
+
         function formatDuration(targetDate) {
             const now = new Date(); now.setHours(0, 0, 0, 0);
             const end = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
@@ -405,8 +449,8 @@
             const b = el("sync-status");
             b.textContent = label;
             b.className = ok
-                ? "text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-emerald-400 border border-slate-700"
-                : "text-[10px] px-2 py-0.5 rounded-md bg-rose-950 text-rose-200 border border-rose-500/40";
+                ? "text-[10px] px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400 border border-slate-700"
+                : "text-[10px] px-2.5 py-1 rounded-md bg-rose-950 text-rose-200 border border-rose-500/40";
         }
 
         (() => {
@@ -451,16 +495,16 @@
                 currentFilter = btn.dataset.filter;
                 document.querySelectorAll(".filter-btn").forEach(b => {
                     b.className = b.dataset.filter === currentFilter
-                        ? "filter-btn px-2.5 py-1 rounded-md bg-sky-600 text-white"
-                        : "filter-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300";
+                        ? "filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white"
+                        : "filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300";
                 });
                 renderScheduleTable();
             });
         });
 
         el("export-csv-btn").addEventListener("click", () => {
-            const lines = ["Installment,DueDate,RemainingPrincipal,Amount,Status"];
-            SCHEDULE.forEach(r => lines.push([r.no, r.due, r.outstanding, r.amount, r.no <= currentPaidCount ? "Paid" : "Pending"].join(",")));
+            const lines = ["Installment,DueDate,HijriApprox,RemainingPrincipal,Amount,Status"];
+            SCHEDULE.forEach(r => lines.push([r.no, r.due, toHijriApprox(r.due), r.outstanding, r.amount, r.no <= currentPaidCount ? "Paid" : "Pending"].join(",")));
             const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -469,20 +513,19 @@
         });
 
         function renderContractDrawerDetails() {
-            const today = new Date(); today.setHours(0, 0, 0, 0);
             el("info-stages").innerHTML = STAGES.map(s => {
                 const rows = SCHEDULE.slice(s.from - 1, s.to);
                 const paid = rows.filter(r => r.no <= currentPaidCount).length;
-                return `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2 flex justify-between"><span>${s.title} (${s.range})</span><span class="text-slate-300">${paid}/${rows.length}</span></div>`;
+                return `<div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 flex justify-between"><span>${s.title} (${s.range})</span><span class="text-slate-300">${paid}/${rows.length}</span></div>`;
             }).join("");
 
             const paidRows = SCHEDULE.slice(0, currentPaidCount);
             if (!paidRows.length) {
-                el("info-years").innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-400 text-center">لا توجد أقساط مسددة بعد.</div>`;
+                el("info-years").innerHTML = `<div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 text-slate-400 text-center">لا توجد أقساط مسددة بعد.</div>`;
             } else {
                 const byYear = {};
                 paidRows.forEach(r => { const y = r.due.split("-")[2]; byYear[y] = (byYear[y] || 0) + r.amount; });
-                el("info-years").innerHTML = Object.keys(byYear).sort().map(y => `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2 flex justify-between"><span>سنة ${y}</span><span class="text-emerald-400">${fmt(byYear[y])} ر.س</span></div>`).join("");
+                el("info-years").innerHTML = Object.keys(byYear).sort().map(y => `<div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 flex justify-between"><span>سنة ${y}</span><span class="text-emerald-400">${fmt(byYear[y])} ر.س</span></div>`).join("");
             }
         }
 
@@ -504,23 +547,24 @@
                 const isOverdue = !isPaid && parseDueDate(row.due) < today;
                 const isNext = row.no === nextNo && !isOverdue;
 
-                const rowClass = isPaid ? "bg-emerald-500/15 text-emerald-100 border-r-2 border-emerald-400"
-                    : isOverdue ? "bg-rose-500/15 text-rose-200 border-r-2 border-rose-500"
+                const rowClass = isPaid ? "bg-emerald-500/12 text-emerald-100 border-r-2 border-emerald-400"
+                    : isOverdue ? "bg-rose-500/12 text-rose-200 border-r-2 border-rose-500"
                     : isNext ? "bg-sky-500/10 text-white border-r-2 border-sky-400"
                     : "text-slate-400";
-                const badgeClass = isPaid ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                const badgeClass = isPaid ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
                     : isOverdue ? "bg-rose-600 text-white"
                     : isNext ? "bg-sky-500/20 text-sky-300 border border-sky-500/30"
-                    : "bg-slate-800 text-slate-400";
+                    : "bg-slate-800/90 text-slate-400";
                 const badgeLabel = isPaid ? "مسدد" : isOverdue ? "متأخر" : isNext ? "القادم" : "مجدول";
 
                 return `
                     <tr class="${rowClass}">
-                        <td class="py-2 px-2.5 font-semibold">${row.no}</td>
-                        <td class="py-2 px-2.5">${row.due}</td>
-                        <td class="py-2 px-2.5">${fmt(row.outstanding)}</td>
-                        <td class="py-2 px-2.5 font-semibold">${fmt(row.amount)}</td>
-                        <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${badgeClass}">${badgeLabel}</span></td>
+                        <td class="py-2 px-3 font-semibold">${row.no}</td>
+                        <td class="py-2 px-3">${row.due}</td>
+                        <td class="py-2 px-3 text-slate-300">${toHijriApprox(row.due)}</td>
+                        <td class="py-2 px-3">${fmt(row.outstanding)}</td>
+                        <td class="py-2 px-3 font-semibold">${fmt(row.amount)}</td>
+                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${badgeClass}">${badgeLabel}</span></td>
                     </tr>`;
             }).join("");
         }
