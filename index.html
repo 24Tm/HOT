@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الادخار والتمويل العقاري</title>
+    <title>الادخار والأقساط</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,108 +11,89 @@
     <style>
         body {
             font-family: 'IBM Plex Sans Arabic', sans-serif;
-            background:
-                radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
-                radial-gradient(circle at 0% 100%, rgba(14, 165, 233, 0.08), transparent 38%),
-                #060b14;
+            background: #f4f6f8;
+            color: #0f172a;
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
-        .bank-card {
-            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 17, 30, 0.98) 100%);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.85);
+        .surface {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
         }
         .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-        .scroll-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     </style>
 </head>
-<body class="min-h-screen pb-10 text-slate-100 tabular-nums antialiased">
+<body class="min-h-screen pb-10 tabular-nums antialiased">
 
-    <div class="max-w-5xl mx-auto p-3 sm:p-5 space-y-3">
+    <main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-3">
 
-        <!-- 1. العد التنازلي والمدة + زر تفاصيل العقد المطوي -->
-        <section class="bank-card rounded-2xl p-3.5 sm:p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-400/25 flex items-center justify-center text-emerald-300 font-bold text-xs tracking-wider">
-                        ARB
-                    </div>
-                    <div>
-                        <div class="text-xs sm:text-sm font-bold text-white">متابعة الادخار والأقساط</div>
-                        <div id="today-badge" class="text-[11px] text-slate-400">اليوم: ...</div>
-                    </div>
+        <!-- 1. العد التنازلي والمدة -->
+        <section class="surface p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-3 font-medium text-slate-700">
+                    <span id="today-badge">اليوم: ...</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="salary-countdown" class="text-emerald-700 font-semibold">الراتب: ...</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="retirement-countdown" class="text-amber-700 font-semibold">التقاعد: ...</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="end-countdown" class="text-sky-700 font-semibold">نهاية القسط: ...</span>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                    <span id="salary-countdown" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">الراتب: ...</span>
-                    <span id="retirement-countdown" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25">التقاعد: ...</span>
-                    <span id="end-countdown" class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/25">نهاية القسط: ...</span>
-                    <button id="toggle-contract-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition">
-                        تفاصيل العقد
-                    </button>
-                </div>
+                <button id="toggle-contract-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] border border-slate-200">
+                    تفاصيل العقد
+                </button>
             </div>
 
-            <div class="space-y-1">
-                <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
-                    <div id="timeline-bar" class="h-full bg-gradient-to-l from-emerald-400 via-teal-400 to-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
-                </div>
-                <div class="flex justify-between text-[10px] text-slate-400">
-                    <span>العقد: 2026/12/15</span>
-                    <span>التقاعد: 1456/03/05</span>
-                    <span>آخر قسط: 2034/06/27</span>
-                </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="timeline-bar" class="h-full bg-slate-900 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
 
-            <!-- تفاصيل العقد المطوية -->
-            <div id="contract-drawer" class="hidden pt-3 border-t border-slate-800/90 space-y-3 text-[11px]">
+            <!-- مطوي: كل شروحات العقد -->
+            <div id="contract-drawer" class="hidden pt-3 border-t border-slate-100 space-y-2.5 text-xs">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400 text-[10px]">رقم العقد</div>
-                        <div class="font-semibold text-white mt-0.5">660000082574</div>
+                    <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+                        <div class="text-[10px] text-slate-500">رقم العقد</div>
+                        <div class="font-semibold text-slate-900">660000082574</div>
                     </div>
-                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400 text-[10px]">الرسوم الإدارية</div>
-                        <div class="font-semibold text-emerald-400 mt-0.5">4,025.00 مسددة</div>
+                    <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+                        <div class="text-[10px] text-slate-500">الرسوم الإدارية</div>
+                        <div class="font-semibold text-emerald-700">4,025.00 مسددة</div>
                     </div>
-                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400 text-[10px]">أول / آخر قسط</div>
-                        <div class="font-semibold text-white mt-0.5">2027/01/27 → 2034/06/27</div>
+                    <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+                        <div class="text-[10px] text-slate-500">الفترة</div>
+                        <div class="font-semibold text-slate-900">2027/01 → 2034/06</div>
                     </div>
-                    <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800">
-                        <div class="text-slate-400 text-[10px]">التقاعد (52 سنة)</div>
-                        <div class="font-semibold text-amber-300 mt-0.5">1456/03/05</div>
+                    <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+                        <div class="text-[10px] text-slate-500">التقاعد (52)</div>
+                        <div class="font-semibold text-amber-700">1456/03/05</div>
                     </div>
                 </div>
-
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-[10px] font-semibold">
-                        <button type="button" data-info="stages" class="info-tab px-2.5 py-1 rounded-md bg-slate-800 text-white">5 مراحل</button>
-                        <button type="button" data-info="years" class="info-tab px-2.5 py-1 rounded-md text-slate-400 hover:text-white">السنوات</button>
-                        <button type="button" data-info="note" class="info-tab px-2.5 py-1 rounded-md text-slate-400 hover:text-white">ملاحظة المدة</button>
+                    <div class="flex gap-1 bg-slate-100 p-1 rounded-lg text-[11px] font-semibold">
+                        <button type="button" data-info="stages" class="info-tab px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm">المراحل</button>
+                        <button type="button" data-info="years" class="info-tab px-2.5 py-1 rounded-md text-slate-600">السنوات</button>
+                        <button type="button" data-info="note" class="info-tab px-2.5 py-1 rounded-md text-slate-600">ملاحظة</button>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span id="sync-status" class="text-[10px] px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400 border border-slate-700">متصل</span>
-                        <button id="export-csv-btn" type="button" class="text-[10px] px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">تصدير CSV</button>
+                        <span id="sync-status" class="text-[10px] px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">متصل</span>
+                        <button id="export-csv-btn" type="button" class="text-[10px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-200">CSV</button>
                     </div>
                 </div>
-
-                <div id="info-stages" class="space-y-1.5"></div>
-                <div id="info-years" class="hidden space-y-1.5"></div>
-                <div id="info-note" class="hidden bg-slate-950/75 rounded-xl p-3 border border-slate-800 text-slate-300 leading-relaxed">
-                    مقارنة المواعيد تعتمد على التاريخ المرجعي المعتمد في جهة عملك. راجع تسوية القسط الأخير (#90 بتاريخ 2034/06/27 ≈ 1456/04/10) مع البنك عند اقتراب التقاعد.
+                <div id="info-stages" class="space-y-1"></div>
+                <div id="info-years" class="hidden space-y-1"></div>
+                <div id="info-note" class="hidden bg-slate-50 rounded-lg p-2.5 border border-slate-200/70 text-slate-600 leading-relaxed">
+                    التاريخ المرجعي للتقاعد يعتمد على نظام جهة عملك. راجع تسوية القسط الأخير (#90 بتاريخ 2034/06/27 ≈ 1456/04/10) مع البنك عند الحاجة.
                 </div>
             </div>
         </section>
 
-        <!-- تنبيه الأقساط المستحقة -->
-        <div id="overdue-alert" class="hidden bg-rose-950/60 border border-rose-500/40 text-rose-200 rounded-xl px-4 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+        <!-- تنبيه المستحق تاريخياً -->
+        <div id="overdue-alert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-4 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
             <span id="overdue-alert-text">توجد أقساط مستحقة لم تُعتمد</span>
             <div class="flex items-center gap-2">
                 <span id="overdue-count-badge" class="bg-rose-600 text-white text-[10px] px-2 py-0.5 rounded-md">0</span>
-                <button id="sync-scheduled-btn" type="button" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 text-[10px] px-2.5 py-1 rounded-md">
-                    اعتماد المستحق تاريخياً
-                </button>
+                <button id="sync-scheduled-btn" type="button" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] px-2.5 py-1 rounded-md">اعتماد المستحق</button>
             </div>
         </div>
 
@@ -120,145 +101,122 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
 
             <!-- الادخار -->
-            <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-                <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
-                    <h2 class="text-xs sm:text-sm font-bold text-white">الادخار</h2>
-                    <span class="text-[10px] bg-emerald-500/12 text-emerald-300 border border-emerald-500/25 px-2.5 py-0.5 rounded-md font-semibold">الهدف 500,000</span>
+            <section class="surface p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900">الادخار</h2>
+                    <span id="progress-text" class="text-xs font-bold text-emerald-700">0%</span>
                 </div>
 
-                <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex items-end justify-between gap-3">
-                    <div>
-                        <div class="text-[10px] text-slate-400 mb-1">الإجمالي الحالي</div>
-                        <div class="text-2xl sm:text-3xl font-bold text-emerald-400 leading-none">
-                            <span id="total-savings">0.00</span> <span class="text-xs font-medium text-slate-400">ر.س</span>
-                        </div>
+                <div class="flex items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="text-2xl sm:text-3xl font-bold text-slate-900">
+                        <span id="total-savings">0.00</span> <span class="text-xs font-medium text-slate-500">ر.س</span>
                     </div>
-                    <div class="text-left">
-                        <div id="progress-text" class="text-sm font-bold text-emerald-300">0%</div>
-                        <div id="remaining-text" class="text-[11px] text-slate-400">باقي 500,000</div>
-                    </div>
+                    <div id="remaining-text" class="text-xs text-slate-500">من 500,000</div>
                 </div>
 
-                <div class="space-y-1.5">
-                    <div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
-                        <div id="progress-bar" class="bg-emerald-400 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                    </div>
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span id="savings-eta">مدة الهدف: —</span>
-                        <span id="savings-pace">المعدل: —</span>
-                    </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="toggle-form-btn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-3 rounded-xl text-xs transition">إضافة حركة</button>
-                    <button id="toggle-savings-table-btn" type="button" class="bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-xl text-xs border border-slate-700 transition">
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                    <button id="toggle-form-btn" type="button" class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">إضافة حركة</button>
+                    <button id="toggle-savings-table-btn" type="button" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200">
                         <span id="table-btn-text">السجل</span>
                     </button>
                 </div>
 
-                <div id="form-container" class="bg-slate-950/85 rounded-xl p-3 border border-slate-800 hidden">
+                <div id="form-container" class="hidden bg-slate-50 rounded-xl p-3 border border-slate-200">
                     <form id="saving-form" class="space-y-2">
                         <div class="grid grid-cols-3 gap-1.5">
-                            <select id="action-type" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
+                            <select id="action-type" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
                                 <option value="deposit">إيداع</option>
                                 <option value="withdraw">سحب</option>
                             </select>
-                            <input type="number" id="amount" step="0.01" min="0.01" placeholder="المبلغ" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
-                            <input type="text" id="note" placeholder="البيان" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
+                            <input type="number" id="amount" step="0.01" min="0.01" placeholder="المبلغ" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                            <input type="text" id="note" placeholder="البيان" class="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
                         </div>
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 rounded-lg text-xs">حفظ</button>
+                        <button type="submit" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">حفظ</button>
                     </form>
                 </div>
 
-                <div id="table-container" class="bg-slate-950/85 rounded-xl overflow-hidden border border-slate-800 hidden">
-                    <div class="overflow-x-auto max-h-44 overflow-y-auto scroll-thin">
-                        <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
-                            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 sticky top-0">
+                <div id="table-container" class="hidden rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto max-h-40 overflow-y-auto scroll-thin">
+                        <table class="w-full text-right text-[11px] whitespace-nowrap">
+                            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0">
                                 <tr>
                                     <th class="p-2 font-semibold">النوع</th>
                                     <th class="p-2 font-semibold">المبلغ</th>
                                     <th class="p-2 font-semibold">البيان</th>
                                     <th class="p-2 font-semibold">التاريخ</th>
-                                    <th class="p-2 text-center font-semibold">إجراء</th>
+                                    <th class="p-2 text-center font-semibold">حذف</th>
                                 </tr>
                             </thead>
-                            <tbody id="savings-table-body" class="divide-y divide-slate-800/80"></tbody>
+                            <tbody id="savings-table-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
             <!-- القسط -->
-            <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-                <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-800/80 pb-2.5">
-                    <h2 class="text-xs sm:text-sm font-bold text-white">القسط</h2>
-                    <div class="flex items-center gap-1.5">
-                        <span id="scheduled-compare-badge" class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-slate-800 text-slate-300 border border-slate-700">معتمد: 0 | مستحق: 0</span>
-                        <span id="next-installment-badge" class="text-[10px] px-2.5 py-0.5 rounded-md font-semibold bg-sky-500/12 text-sky-300 border border-sky-500/25">القادم: #1</span>
+            <section class="surface p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-slate-900">القسط</h2>
+                    <span id="scheduled-compare-badge" class="text-[11px] font-semibold text-slate-600">0 / 90 مسدد</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 border-b border-slate-100 pb-3">
+                    <div>
+                        <div class="text-[11px] text-slate-500">القسط القادم <span id="next-installment-badge" class="text-slate-800 font-semibold">#1</span></div>
+                        <div id="next-amount" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">5,067.22</div>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-[11px] text-slate-500">المتبقي</div>
+                        <div id="total-remaining-with-profit" class="text-xl sm:text-2xl font-bold text-sky-700 mt-0.5">456,050.00</div>
                     </div>
                 </div>
 
-                <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
-                    <div class="flex justify-between text-[11px] font-semibold">
-                        <span class="text-slate-300">المتبقي: <strong id="mortgage-remaining-label" class="text-white">90 قسط</strong></span>
-                        <span id="mortgage-paid-label" class="text-slate-400 font-normal">المسدد: 0 / 90</span>
-                    </div>
-                    <div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
-                        <div id="mortgage-progress-bar" class="bg-sky-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="mortgage-progress-bar" class="h-full bg-sky-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
 
-                <div id="next-summary-box" class="grid grid-cols-2 gap-2 transition">
-                    <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/90">
-                        <div class="text-[10px] text-slate-400 mb-1">القسط القادم</div>
-                        <div id="next-amount" class="text-lg sm:text-xl font-bold text-white leading-none">5,067.22</div>
-                    </div>
-                    <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/90">
-                        <div class="text-[10px] text-slate-400 mb-1">متبقي الأقساط</div>
-                        <div id="total-remaining-with-profit" class="text-lg sm:text-xl font-bold text-sky-400 leading-none">456,050.00</div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="pay-installment-btn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2 px-3 rounded-xl text-xs transition">اعتماد قسط</button>
-                    <button id="undo-installment-btn" type="button" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 font-semibold py-2 px-3 rounded-xl text-xs transition">تراجع</button>
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                    <button id="pay-installment-btn" type="button" class="py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">اعتماد قسط</button>
+                    <button id="undo-installment-btn" type="button" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-rose-700 text-xs font-semibold border border-slate-200">تراجع</button>
                 </div>
             </section>
         </div>
 
         <!-- 4. جدول الأقساط -->
-        <section class="bank-card rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+        <section class="surface p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xs sm:text-sm font-bold text-white">جدول الأقساط</h2>
-                    <span id="schedule-summary-badge" class="text-[10px] px-2.5 py-0.5 rounded-md font-semibold bg-emerald-500/12 text-emerald-300 border border-emerald-500/25">0 / 90 مسدد</span>
+                    <h2 class="text-sm font-bold text-slate-900">جدول الأقساط</h2>
+                    <span id="schedule-summary-badge" class="text-[11px] text-slate-500">0 / 90</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[10px] font-semibold">
-                    <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white">الكل</button>
-                    <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">المسدد</button>
-                    <button type="button" data-filter="overdue" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">المتأخر</button>
+                <div class="flex items-center gap-1 text-[11px] font-semibold">
+                    <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white">الكل</button>
+                    <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">المسدد</button>
+                    <button type="button" data-filter="overdue" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">المتأخر</button>
                 </div>
             </div>
 
-            <div class="rounded-xl border border-slate-800/90 overflow-hidden bg-slate-950/60">
-                <div class="overflow-x-auto max-h-[440px] overflow-y-auto scroll-thin">
-                    <table class="w-full text-right border-collapse whitespace-nowrap text-[11px]">
-                        <thead class="sticky top-0 bg-slate-950 text-slate-400 border-b border-slate-800 z-10">
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto max-h-[420px] overflow-y-auto scroll-thin">
+                    <table class="w-full text-right text-xs whitespace-nowrap">
+                        <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0 z-10">
                             <tr>
                                 <th class="py-2.5 px-3 font-semibold">#</th>
-                                <th class="py-2.5 px-3 font-semibold">الاستحقاق (م)</th>
-                                <th class="py-2.5 px-3 font-semibold">الهجري (تقريبي)</th>
-                                <th class="py-2.5 px-3 font-semibold">متبقي الأصل</th>
+                                <th class="py-2.5 px-3 font-semibold">الاستحقاق</th>
                                 <th class="py-2.5 px-3 font-semibold">القسط</th>
                                 <th class="py-2.5 px-3 font-semibold">الحالة</th>
                             </tr>
                         </thead>
-                        <tbody id="schedule-table-body" class="divide-y divide-slate-800/60"></tbody>
+                        <tbody id="schedule-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
-    </div>
+    </main>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -285,104 +243,104 @@
         const RETIREMENT_APPROX_DATE = new Date(2034, 4, 23);
 
         const SCHEDULE = [
-            { no: 1,  due: "27-01-2027", outstanding: 347925.51, profit: 2992.73, principal: 2074.49, amount: 5067.22 },
-            { no: 2,  due: "27-02-2027", outstanding: 345003.05, profit: 2144.76, principal: 2922.46, amount: 5067.22 },
-            { no: 3,  due: "27-03-2027", outstanding: 341856.76, profit: 1920.93, principal: 3146.29, amount: 5067.22 },
-            { no: 4,  due: "27-04-2027", outstanding: 338896.89, profit: 2107.35, principal: 2959.87, amount: 5067.22 },
-            { no: 5,  due: "27-05-2027", outstanding: 335851.38, profit: 2021.71, principal: 3045.51, amount: 5067.22 },
-            { no: 6,  due: "27-06-2027", outstanding: 332854.49, profit: 2070.33, principal: 2996.89, amount: 5067.22 },
-            { no: 7,  due: "27-07-2027", outstanding: 329772.94, profit: 1985.67, principal: 3081.55, amount: 5067.22 },
-            { no: 8,  due: "27-08-2027", outstanding: 326738.58, profit: 2032.86, principal: 3034.36, amount: 5067.22 },
-            { no: 9,  due: "27-09-2027", outstanding: 323685.51, profit: 2014.15, principal: 3053.07, amount: 5067.22 },
-            { no: 10, due: "27-10-2027", outstanding: 320549.26, profit: 1930.97, principal: 3136.25, amount: 5067.22 },
-            { no: 11, due: "27-11-2027", outstanding: 317458.04, profit: 1976.00, principal: 3091.22, amount: 5067.22 },
-            { no: 12, due: "27-12-2027", outstanding: 314284.64, profit: 1893.82, principal: 3173.40, amount: 5067.22 },
-            { no: 13, due: "27-01-2028", outstanding: 311154.80, profit: 1937.38, principal: 3129.84, amount: 5067.22 },
-            { no: 14, due: "27-02-2028", outstanding: 308005.67, profit: 1918.09, principal: 3149.13, amount: 5067.22 },
-            { no: 15, due: "27-03-2028", outstanding: 304714.63, profit: 1776.18, principal: 3291.04, amount: 5067.22 },
-            { no: 16, due: "27-04-2028", outstanding: 301525.80, profit: 1878.39, principal: 3188.83, amount: 5067.22 },
-            { no: 17, due: "27-05-2028", outstanding: 298257.35, profit: 1798.77, principal: 3268.45, amount: 5067.22 },
-            { no: 18, due: "27-06-2028", outstanding: 295028.71, profit: 1838.58, principal: 3228.64, amount: 5067.22 },
-            { no: 19, due: "27-07-2028", outstanding: 291721.50, profit: 1760.01, principal: 3307.21, amount: 5067.22 },
-            { no: 20, due: "27-08-2028", outstanding: 288452.57, profit: 1798.29, principal: 3268.93, amount: 5067.22 },
-            { no: 21, due: "27-09-2028", outstanding: 285163.49, profit: 1778.14, principal: 3289.08, amount: 5067.22 },
-            { no: 22, due: "27-10-2028", outstanding: 281797.43, profit: 1701.16, principal: 3366.06, amount: 5067.22 },
-            { no: 23, due: "27-11-2028", outstanding: 278467.33, profit: 1737.12, principal: 3330.10, amount: 5067.22 },
-            { no: 24, due: "27-12-2028", outstanding: 275061.33, profit: 1661.22, principal: 3406.00, amount: 5067.22 },
-            { no: 25, due: "27-01-2029", outstanding: 271689.70, profit: 1695.59, principal: 3371.63, amount: 5067.22 },
-            { no: 26, due: "27-02-2029", outstanding: 268297.29, profit: 1674.81, principal: 3392.41, amount: 5067.22 },
-            { no: 27, due: "27-03-2029", outstanding: 264723.91, profit: 1493.84, principal: 3573.38, amount: 5067.22 },
-            { no: 28, due: "27-04-2029", outstanding: 261288.56, profit: 1631.87, principal: 3435.35, amount: 5067.22 },
-            { no: 29, due: "27-05-2029", outstanding: 257780.07, profit: 1558.73, principal: 3508.49, amount: 5067.22 },
-            { no: 30, due: "27-06-2029", outstanding: 254301.91, profit: 1589.06, principal: 3478.16, amount: 5067.22 },
-            { no: 31, due: "27-07-2029", outstanding: 250751.75, profit: 1517.06, principal: 3550.16, amount: 5067.22 },
-            { no: 32, due: "27-08-2029", outstanding: 247230.27, profit: 1545.74, principal: 3521.48, amount: 5067.22 },
-            { no: 33, due: "27-09-2029", outstanding: 243687.08, profit: 1524.03, principal: 3543.19, amount: 5067.22 },
-            { no: 34, due: "27-10-2029", outstanding: 240073.59, profit: 1453.73, principal: 3613.49, amount: 5067.22 },
-            { no: 35, due: "27-11-2029", outstanding: 236486.28, profit: 1479.91, principal: 3587.31, amount: 5067.22 },
-            { no: 36, due: "27-12-2029", outstanding: 232829.83, profit: 1410.77, principal: 3656.45, amount: 5067.22 },
-            { no: 37, due: "27-01-2030", outstanding: 229197.87, profit: 1435.26, principal: 3631.96, amount: 5067.22 },
-            { no: 38, due: "27-02-2030", outstanding: 225543.52, profit: 1412.87, principal: 3654.35, amount: 5067.22 },
-            { no: 39, due: "27-03-2030", outstanding: 221732.10, profit: 1255.80, principal: 3811.42, amount: 5067.22 },
-            { no: 40, due: "27-04-2030", outstanding: 218031.73, profit: 1366.85, principal: 3700.37, amount: 5067.22 },
-            { no: 41, due: "27-05-2030", outstanding: 214265.19, profit: 1300.68, principal: 3766.54, amount: 5067.22 },
-            { no: 42, due: "27-06-2030", outstanding: 210518.79, profit: 1320.82, principal: 3746.40, amount: 5067.22 },
-            { no: 43, due: "27-07-2030", outstanding: 206707.43, profit: 1255.86, principal: 3811.36, amount: 5067.22 },
-            { no: 44, due: "27-08-2030", outstanding: 202914.44, profit: 1274.23, principal: 3792.99, amount: 5067.22 },
-            { no: 45, due: "27-09-2030", outstanding: 199098.07, profit: 1250.85, principal: 3816.37, amount: 5067.22 },
-            { no: 46, due: "27-10-2030", outstanding: 195218.58, profit: 1187.73, principal: 3879.49, amount: 5067.22 },
-            { no: 47, due: "27-11-2030", outstanding: 191354.77, profit: 1203.41, principal: 3863.81, amount: 5067.22 },
-            { no: 48, due: "27-12-2030", outstanding: 187429.09, profit: 1141.54, principal: 3925.68, amount: 5067.22 },
-            { no: 49, due: "27-01-2031", outstanding: 183517.26, profit: 1155.39, principal: 3911.83, amount: 5067.22 },
-            { no: 50, due: "27-02-2031", outstanding: 179581.32, profit: 1131.28, principal: 3935.94, amount: 5067.22 },
-            { no: 51, due: "27-03-2031", outstanding: 175513.98, profit: 999.88,  principal: 4067.34, amount: 5067.22 },
-            { no: 52, due: "27-04-2031", outstanding: 171528.70, profit: 1081.94, principal: 3985.28, amount: 5067.22 },
-            { no: 53, due: "27-05-2031", outstanding: 167484.75, profit: 1023.27, principal: 4043.95, amount: 5067.22 },
-            { no: 54, due: "27-06-2031", outstanding: 163449.98, profit: 1032.45, principal: 4034.77, amount: 5067.22 },
-            { no: 55, due: "27-07-2031", outstanding: 159357.83, profit: 975.07,  principal: 4092.15, amount: 5067.22 },
-            { no: 56, due: "27-08-2031", outstanding: 155272.96, profit: 982.35,  principal: 4084.87, amount: 5067.22 },
-            { no: 57, due: "27-09-2031", outstanding: 151162.91, profit: 957.17,  principal: 4110.05, amount: 5067.22 },
-            { no: 58, due: "27-10-2031", outstanding: 146997.46, profit: 901.77,  principal: 4165.45, amount: 5067.22 },
-            { no: 59, due: "27-11-2031", outstanding: 142836.39, profit: 906.15,  principal: 4161.07, amount: 5067.22 },
-            { no: 60, due: "27-12-2031", outstanding: 138621.27, profit: 852.10,  principal: 4215.12, amount: 5067.22 },
-            { no: 61, due: "27-01-2032", outstanding: 134408.57, profit: 854.52,  principal: 4212.70, amount: 5067.22 },
-            { no: 62, due: "27-02-2032", outstanding: 130169.90, profit: 828.55,  principal: 4238.67, amount: 5067.22 },
-            { no: 63, due: "27-03-2032", outstanding: 125853.33, profit: 750.65,  principal: 4316.57, amount: 5067.22 },
-            { no: 64, due: "27-04-2032", outstanding: 121561.92, profit: 775.81,  principal: 4291.41, amount: 5067.22 },
-            { no: 65, due: "27-05-2032", outstanding: 117219.89, profit: 725.19,  principal: 4342.03, amount: 5067.22 },
-            { no: 66, due: "27-06-2032", outstanding: 112875.26, profit: 722.59,  principal: 4344.63, amount: 5067.22 },
-            { no: 67, due: "27-07-2032", outstanding: 108481.40, profit: 673.36,  principal: 4393.86, amount: 5067.22 },
-            { no: 68, due: "27-08-2032", outstanding: 104082.90, profit: 668.72,  principal: 4398.50, amount: 5067.22 },
-            { no: 69, due: "27-09-2032", outstanding: 99657.29,  profit: 641.61,  principal: 4425.61, amount: 5067.22 },
-            { no: 70, due: "27-10-2032", outstanding: 95184.58,  profit: 594.51,  principal: 4472.71, amount: 5067.22 },
-            { no: 71, due: "27-11-2032", outstanding: 90704.12,  profit: 586.76,  principal: 4480.46, amount: 5067.22 },
-            { no: 72, due: "27-12-2032", outstanding: 86178.00,  profit: 541.10,  principal: 4526.12, amount: 5067.22 },
-            { no: 73, due: "27-01-2033", outstanding: 81642.02,  profit: 531.24,  principal: 4535.98, amount: 5067.22 },
-            { no: 74, due: "27-02-2033", outstanding: 77078.08,  profit: 503.28,  principal: 4563.94, amount: 5067.22 },
-            { no: 75, due: "27-03-2033", outstanding: 72440.02,  profit: 429.16,  principal: 4638.06, amount: 5067.22 },
-            { no: 76, due: "27-04-2033", outstanding: 67819.35,  profit: 446.55,  principal: 4620.67, amount: 5067.22 },
-            { no: 77, due: "27-05-2033", outstanding: 63156.71,  profit: 404.58,  principal: 4662.64, amount: 5067.22 },
-            { no: 78, due: "27-06-2033", outstanding: 58478.81,  profit: 389.32,  principal: 4677.90, amount: 5067.22 },
-            { no: 79, due: "27-07-2033", outstanding: 53760.45,  profit: 348.86,  principal: 4718.36, amount: 5067.22 },
-            { no: 80, due: "27-08-2033", outstanding: 49024.63,  profit: 331.40,  principal: 4735.82, amount: 5067.22 },
-            { no: 81, due: "27-09-2033", outstanding: 44259.62,  profit: 302.21,  principal: 4765.01, amount: 5067.22 },
-            { no: 82, due: "27-10-2033", outstanding: 39456.43,  profit: 264.03,  principal: 4803.19, amount: 5067.22 },
-            { no: 83, due: "27-11-2033", outstanding: 34632.44,  profit: 243.23,  principal: 4823.99, amount: 5067.22 },
-            { no: 84, due: "27-12-2033", outstanding: 29771.82,  profit: 206.60,  principal: 4860.62, amount: 5067.22 },
-            { no: 85, due: "27-01-2034", outstanding: 24888.13,  profit: 183.53,  principal: 4883.69, amount: 5067.22 },
-            { no: 86, due: "27-02-2034", outstanding: 19974.33,  profit: 153.42,  principal: 4913.80, amount: 5067.22 },
-            { no: 87, due: "27-03-2034", outstanding: 15018.32,  profit: 111.21,  principal: 4956.01, amount: 5067.22 },
-            { no: 88, due: "27-04-2034", outstanding: 10043.68,  profit: 92.58,   principal: 4974.64, amount: 5067.22 },
-            { no: 89, due: "27-05-2034", outstanding: 5036.38,   profit: 59.92,   principal: 5007.30, amount: 5067.22 },
-            { no: 90, due: "27-06-2034", outstanding: 0.00,      profit: 31.04,   principal: 5036.38, amount: 5067.42 }
+            { no: 1,  due: "27-01-2027", outstanding: 347925.51, amount: 5067.22 },
+            { no: 2,  due: "27-02-2027", outstanding: 345003.05, amount: 5067.22 },
+            { no: 3,  due: "27-03-2027", outstanding: 341856.76, amount: 5067.22 },
+            { no: 4,  due: "27-04-2027", outstanding: 338896.89, amount: 5067.22 },
+            { no: 5,  due: "27-05-2027", outstanding: 335851.38, amount: 5067.22 },
+            { no: 6,  due: "27-06-2027", outstanding: 332854.49, amount: 5067.22 },
+            { no: 7,  due: "27-07-2027", outstanding: 329772.94, amount: 5067.22 },
+            { no: 8,  due: "27-08-2027", outstanding: 326738.58, amount: 5067.22 },
+            { no: 9,  due: "27-09-2027", outstanding: 323685.51, amount: 5067.22 },
+            { no: 10, due: "27-10-2027", outstanding: 320549.26, amount: 5067.22 },
+            { no: 11, due: "27-11-2027", outstanding: 317458.04, amount: 5067.22 },
+            { no: 12, due: "27-12-2027", outstanding: 314284.64, amount: 5067.22 },
+            { no: 13, due: "27-01-2028", outstanding: 311154.80, amount: 5067.22 },
+            { no: 14, due: "27-02-2028", outstanding: 308005.67, amount: 5067.22 },
+            { no: 15, due: "27-03-2028", outstanding: 304714.63, amount: 5067.22 },
+            { no: 16, due: "27-04-2028", outstanding: 301525.80, amount: 5067.22 },
+            { no: 17, due: "27-05-2028", outstanding: 298257.35, amount: 5067.22 },
+            { no: 18, due: "27-06-2028", outstanding: 295028.71, amount: 5067.22 },
+            { no: 19, due: "27-07-2028", outstanding: 291721.50, amount: 5067.22 },
+            { no: 20, due: "27-08-2028", outstanding: 288452.57, amount: 5067.22 },
+            { no: 21, due: "27-09-2028", outstanding: 285163.49, amount: 5067.22 },
+            { no: 22, due: "27-10-2028", outstanding: 281797.43, amount: 5067.22 },
+            { no: 23, due: "27-11-2028", outstanding: 278467.33, amount: 5067.22 },
+            { no: 24, due: "27-12-2028", outstanding: 275061.33, amount: 5067.22 },
+            { no: 25, due: "27-01-2029", outstanding: 271689.70, amount: 5067.22 },
+            { no: 26, due: "27-02-2029", outstanding: 268297.29, amount: 5067.22 },
+            { no: 27, due: "27-03-2029", outstanding: 264723.91, amount: 5067.22 },
+            { no: 28, due: "27-04-2029", outstanding: 261288.56, amount: 5067.22 },
+            { no: 29, due: "27-05-2029", outstanding: 257780.07, amount: 5067.22 },
+            { no: 30, due: "27-06-2029", outstanding: 254301.91, amount: 5067.22 },
+            { no: 31, due: "27-07-2029", outstanding: 250751.75, amount: 5067.22 },
+            { no: 32, due: "27-08-2029", outstanding: 247230.27, amount: 5067.22 },
+            { no: 33, due: "27-09-2029", outstanding: 243687.08, amount: 5067.22 },
+            { no: 34, due: "27-10-2029", outstanding: 240073.59, amount: 5067.22 },
+            { no: 35, due: "27-11-2029", outstanding: 236486.28, amount: 5067.22 },
+            { no: 36, due: "27-12-2029", outstanding: 232829.83, amount: 5067.22 },
+            { no: 37, due: "27-01-2030", outstanding: 229197.87, amount: 5067.22 },
+            { no: 38, due: "27-02-2030", outstanding: 225543.52, amount: 5067.22 },
+            { no: 39, due: "27-03-2030", outstanding: 221732.10, amount: 5067.22 },
+            { no: 40, due: "27-04-2030", outstanding: 218031.73, amount: 5067.22 },
+            { no: 41, due: "27-05-2030", outstanding: 214265.19, amount: 5067.22 },
+            { no: 42, due: "27-06-2030", outstanding: 210518.79, amount: 5067.22 },
+            { no: 43, due: "27-07-2030", outstanding: 206707.43, amount: 5067.22 },
+            { no: 44, due: "27-08-2030", outstanding: 202914.44, amount: 5067.22 },
+            { no: 45, due: "27-09-2030", outstanding: 199098.07, amount: 5067.22 },
+            { no: 46, due: "27-10-2030", outstanding: 195218.58, amount: 5067.22 },
+            { no: 47, due: "27-11-2030", outstanding: 191354.77, amount: 5067.22 },
+            { no: 48, due: "27-12-2030", outstanding: 187429.09, amount: 5067.22 },
+            { no: 49, due: "27-01-2031", outstanding: 183517.26, amount: 5067.22 },
+            { no: 50, due: "27-02-2031", outstanding: 179581.32, amount: 5067.22 },
+            { no: 51, due: "27-03-2031", outstanding: 175513.98, amount: 5067.22 },
+            { no: 52, due: "27-04-2031", outstanding: 171528.70, amount: 5067.22 },
+            { no: 53, due: "27-05-2031", outstanding: 167484.75, amount: 5067.22 },
+            { no: 54, due: "27-06-2031", outstanding: 163449.98, amount: 5067.22 },
+            { no: 55, due: "27-07-2031", outstanding: 159357.83, amount: 5067.22 },
+            { no: 56, due: "27-08-2031", outstanding: 155272.96, amount: 5067.22 },
+            { no: 57, due: "27-09-2031", outstanding: 151162.91, amount: 5067.22 },
+            { no: 58, due: "27-10-2031", outstanding: 146997.46, amount: 5067.22 },
+            { no: 59, due: "27-11-2031", outstanding: 142836.39, amount: 5067.22 },
+            { no: 60, due: "27-12-2031", outstanding: 138621.27, amount: 5067.22 },
+            { no: 61, due: "27-01-2032", outstanding: 134408.57, amount: 5067.22 },
+            { no: 62, due: "27-02-2032", outstanding: 130169.90, amount: 5067.22 },
+            { no: 63, due: "27-03-2032", outstanding: 125853.33, amount: 5067.22 },
+            { no: 64, due: "27-04-2032", outstanding: 121561.92, amount: 5067.22 },
+            { no: 65, due: "27-05-2032", outstanding: 117219.89, amount: 5067.22 },
+            { no: 66, due: "27-06-2032", outstanding: 112875.26, amount: 5067.22 },
+            { no: 67, due: "27-07-2032", outstanding: 108481.40, amount: 5067.22 },
+            { no: 68, due: "27-08-2032", outstanding: 104082.90, amount: 5067.22 },
+            { no: 69, due: "27-09-2032", outstanding: 99657.29,  amount: 5067.22 },
+            { no: 70, due: "27-10-2032", outstanding: 95184.58,  amount: 5067.22 },
+            { no: 71, due: "27-11-2032", outstanding: 90704.12,  amount: 5067.22 },
+            { no: 72, due: "27-12-2032", outstanding: 86178.00,  amount: 5067.22 },
+            { no: 73, due: "27-01-2033", outstanding: 81642.02,  amount: 5067.22 },
+            { no: 74, due: "27-02-2033", outstanding: 77078.08,  amount: 5067.22 },
+            { no: 75, due: "27-03-2033", outstanding: 72440.02,  amount: 5067.22 },
+            { no: 76, due: "27-04-2033", outstanding: 67819.35,  amount: 5067.22 },
+            { no: 77, due: "27-05-2033", outstanding: 63156.71,  amount: 5067.22 },
+            { no: 78, due: "27-06-2033", outstanding: 58478.81,  amount: 5067.22 },
+            { no: 79, due: "27-07-2033", outstanding: 53760.45,  amount: 5067.22 },
+            { no: 80, due: "27-08-2033", outstanding: 49024.63,  amount: 5067.22 },
+            { no: 81, due: "27-09-2033", outstanding: 44259.62,  amount: 5067.22 },
+            { no: 82, due: "27-10-2033", outstanding: 39456.43,  amount: 5067.22 },
+            { no: 83, due: "27-11-2033", outstanding: 34632.44,  amount: 5067.22 },
+            { no: 84, due: "27-12-2033", outstanding: 29771.82,  amount: 5067.22 },
+            { no: 85, due: "27-01-2034", outstanding: 24888.13,  amount: 5067.22 },
+            { no: 86, due: "27-02-2034", outstanding: 19974.33,  amount: 5067.22 },
+            { no: 87, due: "27-03-2034", outstanding: 15018.32,  amount: 5067.22 },
+            { no: 88, due: "27-04-2034", outstanding: 10043.68,  amount: 5067.22 },
+            { no: 89, due: "27-05-2034", outstanding: 5036.38,   amount: 5067.22 },
+            { no: 90, due: "27-06-2034", outstanding: 0.00,      amount: 5067.42 }
         ];
 
         const STAGES = [
-            { title: "المرحلة 1", from: 1,  to: 18, range: "27-01-2027 → 27-06-2028", sum: 91210.00 },
-            { title: "المرحلة 2", from: 19, to: 36, range: "27-07-2028 → 27-12-2029", sum: 91210.00 },
-            { title: "المرحلة 3", from: 37, to: 54, range: "27-01-2030 → 27-06-2031", sum: 91210.00 },
-            { title: "المرحلة 4", from: 55, to: 72, range: "27-07-2031 → 27-12-2032", sum: 91210.00 },
-            { title: "المرحلة 5", from: 73, to: 90, range: "27-01-2033 → 27-06-2034", sum: 91210.20 }
+            { title: "المرحلة 1", from: 1,  to: 18, range: "2027/01 → 2028/06" },
+            { title: "المرحلة 2", from: 19, to: 36, range: "2028/07 → 2029/12" },
+            { title: "المرحلة 3", from: 37, to: 54, range: "2030/01 → 2031/06" },
+            { title: "المرحلة 4", from: 55, to: 72, range: "2031/07 → 2032/12" },
+            { title: "المرحلة 5", from: 73, to: 90, range: "2033/01 → 2034/06" }
         ];
 
         let currentPaidCount = 0;
@@ -399,24 +357,6 @@
             return d;
         }
 
-        function toHijriApprox(dueStr) {
-            const d = parseDueDate(dueStr);
-            let y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
-            if (m <= 2) { y -= 1; m += 12; }
-            const a = Math.floor(y / 100);
-            const b = 2 - a + Math.floor(a / 4);
-            const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
-            let l = jd - 1948440 + 10632;
-            const n = Math.floor((l - 1) / 10631);
-            l = l - 10631 * n + 354;
-            const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
-            l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
-            const hm = Math.floor((24 * l) / 709);
-            const hd = l - Math.floor((709 * hm) / 24);
-            const hy = 30 * n + j - 30;
-            return `${hy}/${String(hm).padStart(2, "0")}/${String(hd).padStart(2, "0")}`;
-        }
-
         function formatDuration(targetDate) {
             const now = new Date(); now.setHours(0, 0, 0, 0);
             const end = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
@@ -424,10 +364,7 @@
             const totalMonths = (end.getFullYear() - now.getFullYear()) * 12 + (end.getMonth() - now.getMonth());
             const y = Math.floor(totalMonths / 12);
             const m = totalMonths % 12;
-            const parts = [];
-            if (y) parts.push(`${y} س`);
-            if (m) parts.push(`${m} ش`);
-            return parts.length ? parts.join(" و") : "أقل من شهر";
+            return [y ? `${y}س` : "", m ? `${m}ش` : ""].filter(Boolean).join(" ") || "<1ش";
         }
 
         function getScheduledPaidCount() {
@@ -441,7 +378,7 @@
         }
 
         function verifyPin() {
-            const input = prompt("الرجاء إدخال الرقم السري:");
+            const input = prompt("الرقم السري:");
             return input && input.split("").join("") === SECRET_HASH.join("");
         }
 
@@ -449,20 +386,20 @@
             const b = el("sync-status");
             b.textContent = label;
             b.className = ok
-                ? "text-[10px] px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400 border border-slate-700"
-                : "text-[10px] px-2.5 py-1 rounded-md bg-rose-950 text-rose-200 border border-rose-500/40";
+                ? "text-[10px] px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200"
+                : "text-[10px] px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-semibold border border-rose-200";
         }
 
         (() => {
             const now = new Date(); now.setHours(0, 0, 0, 0);
-            el("today-badge").textContent = `اليوم: ${now.toLocaleDateString("en-GB")}`;
+            el("today-badge").textContent = now.toLocaleDateString("en-GB");
 
             let y = now.getFullYear(), m = now.getMonth();
             if (now.getDate() > 27) { m += 1; if (m > 11) { m = 0; y += 1; } }
             const salaryDays = Math.ceil((new Date(y, m, 27) - now) / 86400000);
-            el("salary-countdown").textContent = salaryDays === 0 ? "الراتب: اليوم" : `الراتب: ${salaryDays} يوم`;
+            el("salary-countdown").textContent = salaryDays === 0 ? "الراتب: اليوم" : `الراتب: ${salaryDays}ي`;
             el("retirement-countdown").textContent = `التقاعد: ${formatDuration(RETIREMENT_APPROX_DATE)}`;
-            el("end-countdown").textContent = `نهاية القسط: ${formatDuration(MORTGAGE_END_DATE)}`;
+            el("end-countdown").textContent = `النهاية: ${formatDuration(MORTGAGE_END_DATE)}`;
 
             const span = MORTGAGE_END_DATE - CONTRACT_START_DATE;
             const elapsed = Math.min(span, Math.max(0, now - CONTRACT_START_DATE));
@@ -481,8 +418,8 @@
                 const tab = btn.dataset.info;
                 document.querySelectorAll(".info-tab").forEach(b => {
                     b.className = b.dataset.info === tab
-                        ? "info-tab px-2.5 py-1 rounded-md bg-slate-800 text-white"
-                        : "info-tab px-2.5 py-1 rounded-md text-slate-400 hover:text-white";
+                        ? "info-tab px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm"
+                        : "info-tab px-2.5 py-1 rounded-md text-slate-600";
                 });
                 el("info-stages").classList.toggle("hidden", tab !== "stages");
                 el("info-years").classList.toggle("hidden", tab !== "years");
@@ -495,16 +432,16 @@
                 currentFilter = btn.dataset.filter;
                 document.querySelectorAll(".filter-btn").forEach(b => {
                     b.className = b.dataset.filter === currentFilter
-                        ? "filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white"
-                        : "filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300";
+                        ? "filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white"
+                        : "filter-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700";
                 });
                 renderScheduleTable();
             });
         });
 
         el("export-csv-btn").addEventListener("click", () => {
-            const lines = ["Installment,DueDate,HijriApprox,RemainingPrincipal,Amount,Status"];
-            SCHEDULE.forEach(r => lines.push([r.no, r.due, toHijriApprox(r.due), r.outstanding, r.amount, r.no <= currentPaidCount ? "Paid" : "Pending"].join(",")));
+            const lines = ["Installment,DueDate,RemainingPrincipal,Amount,Status"];
+            SCHEDULE.forEach(r => lines.push([r.no, r.due, r.outstanding, r.amount, r.no <= currentPaidCount ? "Paid" : "Pending"].join(",")));
             const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -516,22 +453,22 @@
             el("info-stages").innerHTML = STAGES.map(s => {
                 const rows = SCHEDULE.slice(s.from - 1, s.to);
                 const paid = rows.filter(r => r.no <= currentPaidCount).length;
-                return `<div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 flex justify-between"><span>${s.title} (${s.range})</span><span class="text-slate-300">${paid}/${rows.length}</span></div>`;
+                return `<div class="bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5 flex justify-between"><span>${s.title} (${s.range})</span><span class="font-semibold">${paid}/${rows.length}</span></div>`;
             }).join("");
 
             const paidRows = SCHEDULE.slice(0, currentPaidCount);
             if (!paidRows.length) {
-                el("info-years").innerHTML = `<div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 text-slate-400 text-center">لا توجد أقساط مسددة بعد.</div>`;
+                el("info-years").innerHTML = `<div class="bg-slate-50 border border-slate-200/70 rounded-lg p-2 text-slate-500 text-center">لا توجد أقساط مسددة بعد.</div>`;
             } else {
                 const byYear = {};
                 paidRows.forEach(r => { const y = r.due.split("-")[2]; byYear[y] = (byYear[y] || 0) + r.amount; });
-                el("info-years").innerHTML = Object.keys(byYear).sort().map(y => `<div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 flex justify-between"><span>سنة ${y}</span><span class="text-emerald-400">${fmt(byYear[y])} ر.س</span></div>`).join("");
+                el("info-years").innerHTML = Object.keys(byYear).sort().map(y => `<div class="bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5 flex justify-between"><span>${y}</span><span class="font-semibold text-emerald-700">${fmt(byYear[y])}</span></div>`).join("");
             }
         }
 
         function renderScheduleTable() {
             const today = new Date(); today.setHours(0, 0, 0, 0);
-            el("schedule-summary-badge").textContent = `${currentPaidCount} / 90 مسدد`;
+            el("schedule-summary-badge").textContent = `${currentPaidCount} / 90`;
             const nextNo = currentPaidCount < 90 ? currentPaidCount + 1 : -1;
 
             const rows = SCHEDULE.filter(row => {
@@ -547,22 +484,20 @@
                 const isOverdue = !isPaid && parseDueDate(row.due) < today;
                 const isNext = row.no === nextNo && !isOverdue;
 
-                const rowClass = isPaid ? "bg-emerald-500/12 text-emerald-100 border-r-2 border-emerald-400"
-                    : isOverdue ? "bg-rose-500/12 text-rose-200 border-r-2 border-rose-500"
-                    : isNext ? "bg-sky-500/10 text-white border-r-2 border-sky-400"
-                    : "text-slate-400";
-                const badgeClass = isPaid ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                const rowClass = isPaid ? "bg-emerald-50/70 text-emerald-950"
+                    : isOverdue ? "bg-rose-50/70 text-rose-900"
+                    : isNext ? "bg-sky-50/60 text-slate-900 font-medium"
+                    : "text-slate-600";
+                const badgeClass = isPaid ? "bg-emerald-100 text-emerald-800"
                     : isOverdue ? "bg-rose-600 text-white"
-                    : isNext ? "bg-sky-500/20 text-sky-300 border border-sky-500/30"
-                    : "bg-slate-800/90 text-slate-400";
+                    : isNext ? "bg-sky-100 text-sky-800"
+                    : "bg-slate-100 text-slate-500";
                 const badgeLabel = isPaid ? "مسدد" : isOverdue ? "متأخر" : isNext ? "القادم" : "مجدول";
 
                 return `
                     <tr class="${rowClass}">
-                        <td class="py-2 px-3 font-semibold">${row.no}</td>
+                        <td class="py-2 px-3">${row.no}</td>
                         <td class="py-2 px-3">${row.due}</td>
-                        <td class="py-2 px-3 text-slate-300">${toHijriApprox(row.due)}</td>
-                        <td class="py-2 px-3">${fmt(row.outstanding)}</td>
                         <td class="py-2 px-3 font-semibold">${fmt(row.amount)}</td>
                         <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${badgeClass}">${badgeLabel}</span></td>
                     </tr>`;
@@ -572,16 +507,13 @@
         function renderSchedule(paidCount) {
             currentPaidCount = Math.min(90, paidCount);
             const scheduledCount = getScheduledPaidCount();
-            const leftCount = 90 - currentPaidCount;
             const pct = (currentPaidCount / 90) * 100;
             const nextRow = SCHEDULE[Math.min(currentPaidCount, 89)];
             const paidSum = SCHEDULE.slice(0, currentPaidCount).reduce((acc, r) => acc + r.amount, 0);
             const remainingWithProfit = Math.max(0, TOTAL_FINANCE_WITH_PROFIT - paidSum);
 
-            el("scheduled-compare-badge").textContent = `معتمد: ${currentPaidCount} | مستحق: ${scheduledCount}`;
-            el("next-installment-badge").textContent = currentPaidCount >= 90 ? "مكتمل" : `القادم: #${nextRow.no}`;
-            el("mortgage-remaining-label").textContent = leftCount === 0 ? "مكتمل" : `${leftCount} قسط`;
-            el("mortgage-paid-label").textContent = `المسدد: ${currentPaidCount} / 90`;
+            el("scheduled-compare-badge").textContent = `${currentPaidCount} / 90 مسدد (مستحق: ${scheduledCount})`;
+            el("next-installment-badge").textContent = currentPaidCount >= 90 ? "مكتمل" : `#${nextRow.no}`;
             el("mortgage-progress-bar").style.width = `${pct.toFixed(1)}%`;
             el("next-amount").textContent = fmt(nextRow.amount);
             el("total-remaining-with-profit").textContent = fmt(remainingWithProfit);
@@ -591,7 +523,7 @@
             el("overdue-alert").classList.toggle("hidden", !hasOverdue);
             if (hasOverdue) {
                 el("overdue-count-badge").textContent = `${overdueRows.length}`;
-                el("overdue-alert-text").textContent = `توجد أقساط مستحقة لم تُعتمد (الأقدم #${overdueRows[0].no} بتاريخ ${overdueRows[0].due})`;
+                el("overdue-alert-text").textContent = `أقساط مستحقة غير معتمدة (الأقدم #${overdueRows[0].no} بتاريخ ${overdueRows[0].due})`;
             }
 
             el("pay-installment-btn").disabled = currentPaidCount >= 90;
@@ -628,19 +560,15 @@
 
         onSnapshot(query(collection(db, "savings"), orderBy("createdAt", "desc")), (snap) => {
             setSyncState(true, "متصل");
-            let total = 0, deposits = 0;
-            const months = new Set();
+            let total = 0;
             const frag = document.createDocumentFragment();
             snap.forEach(d => {
                 const data = d.data();
                 const val = Number(data.amount) || 0;
                 total += val;
-                if (val > 0) deposits += val;
-                const dt = data.createdAt?.toDate ? data.createdAt.toDate() : null;
-                if (dt) months.add(`${dt.getFullYear()}-${dt.getMonth()}`);
                 const isW = data.type === "withdraw" || val < 0;
                 const tr = document.createElement("tr");
-                tr.innerHTML = `<td class="p-2">${isW ? "سحب" : "إيداع"}</td><td class="p-2 font-semibold ${isW ? "text-rose-400" : "text-emerald-400"}">${(isW ? "- " : "+ ") + fmt(Math.abs(val))}</td><td class="p-2">${escapeHtml(data.note)}</td><td class="p-2 text-slate-400">${escapeHtml(data.date || "-")}</td><td class="p-2 text-center"><button type="button" data-del="${escapeHtml(d.id)}" class="del-saving text-rose-400">حذف</button></td>`;
+                tr.innerHTML = `<td class="p-2">${isW ? "سحب" : "إيداع"}</td><td class="p-2 font-semibold ${isW ? "text-rose-700" : "text-emerald-700"}">${(isW ? "- " : "+ ") + fmt(Math.abs(val))}</td><td class="p-2">${escapeHtml(data.note)}</td><td class="p-2 text-slate-500">${escapeHtml(data.date || "-")}</td><td class="p-2 text-center"><button type="button" data-del="${escapeHtml(d.id)}" class="del-saving text-rose-700">حذف</button></td>`;
                 frag.appendChild(tr);
             });
             const tbody = el("savings-table-body");
@@ -655,16 +583,6 @@
             el("progress-text").textContent = pct.toFixed(1) + "%";
             const rem = Math.max(0, TARGET_GOAL - total);
             el("remaining-text").textContent = `باقي ${Math.round(rem).toLocaleString("en-US")}`;
-
-            if (rem === 0) {
-                el("savings-eta").textContent = "مكتمل";
-                el("savings-pace").textContent = "الهدف متحقق";
-            } else if (deposits > 0 && months.size > 0) {
-                const avg = deposits / months.size;
-                const mNeeded = Math.ceil(rem / avg);
-                el("savings-eta").textContent = `مدة الهدف: ~${Math.floor(mNeeded / 12)} س ${mNeeded % 12} ش`;
-                el("savings-pace").textContent = `المعدل: ${Math.round(avg).toLocaleString("en-US")}/ش`;
-            }
         }, () => setSyncState(false, "غير متصل"));
 
         el("pay-installment-btn").addEventListener("click", async () => {
