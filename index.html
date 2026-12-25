@@ -43,7 +43,7 @@
                 <span class="text-slate-700">·</span>
                 <span id="end-countdown" class="text-sky-300 font-semibold">...</span>
             </div>
-            <span id="sync-status" class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-semibold border border-emerald-800">متصل</span>
+            <span id="sync-status" class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-semibold border border-emerald-800">مزامنة السحابة</span>
         </header>
 
         <!-- تنبيه المستحق -->
@@ -91,14 +91,18 @@
                     <span id="scheduled-compare-badge" class="text-[11px] font-semibold text-slate-300">0 / 90</span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 border-b border-slate-800 pb-3">
+                <div class="grid grid-cols-3 gap-2 border-b border-slate-800 pb-3 items-end">
                     <div>
                         <div class="text-[10px] text-slate-400">القادم <span id="next-installment-badge" class="text-slate-200 font-semibold">#1</span></div>
-                        <div id="next-amount" class="text-xl sm:text-2xl font-bold text-white mt-0.5">5,067.22</div>
+                        <div id="next-amount" class="text-base sm:text-lg font-bold text-white mt-0.5">5,067.22</div>
+                    </div>
+                    <div class="text-center bg-[#060b14] border border-slate-800 rounded-lg px-2 py-1.5">
+                        <div class="text-[10px] text-sky-300 font-semibold">المطلوب (شامل الربح)</div>
+                        <div id="total-remaining-with-profit" class="text-sm sm:text-base font-bold text-sky-300 mt-0.5">456,050.00</div>
                     </div>
                     <div class="text-left">
-                        <div class="text-[10px] text-amber-300/90 font-semibold">الأصل المتبقي (تسوية)</div>
-                        <div id="principal-remaining" class="text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">347,925.51</div>
+                        <div class="text-[10px] text-amber-300/90 font-semibold">الأصل المتبقي</div>
+                        <div id="principal-remaining" class="text-base sm:text-lg font-bold text-amber-300 mt-0.5">347,925.51</div>
                     </div>
                 </div>
 
@@ -112,16 +116,25 @@
                         <span title="قسط 89" class="absolute top-0 bottom-0 w-0.5 bg-amber-400" style="right: 98.8%"></span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
-                        <span>الإجمالي المتبقي شامل الربح</span>
-                        <span id="total-remaining-with-profit" class="text-slate-200 font-semibold">456,050.00</span>
+                        <span>المسدد من إجمالي العقد</span>
+                        <span id="paid-sum-with-profit" class="text-emerald-300 font-semibold">0.00</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <button id="pay-installment-btn" type="button" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition disabled:opacity-40">اعتماد</button>
-                    <button id="undo-installment-btn" type="button" class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 text-xs font-semibold border border-slate-700 transition disabled:opacity-40">تراجع</button>
+                    <button id="undo-installment-btn" type="button" class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 text-xs font-semibold border border-slate-700 transition disabled:opacity-40">تراجع عن قسط</button>
                 </div>
             </section>
+        </div>
+
+        <!-- نافذة اختيار القسط للتراجع عنه -->
+        <div id="undo-picker-modal" class="hidden surface p-3.5 border-rose-800/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-rose-300">اختر القسط المسدد الذي تريد التراجع عنه</h3>
+                <button id="close-undo-picker-btn" type="button" class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">إغلاق</button>
+            </div>
+            <div id="undo-installments-list" class="max-h-48 overflow-y-auto scroll-thin space-y-1.5 text-xs"></div>
         </div>
 
         <!-- نموذج إضافة حركة الادخار (يظهر عند الطلب) -->
@@ -169,8 +182,8 @@
                 </div>
 
                 <div id="schedule-controls" class="flex items-center gap-1 text-[11px] font-semibold flex-wrap">
-                    <button type="button" data-filter="remaining" class="filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white">المتبقي</button>
-                    <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">المسدد</button>
+                    <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white">المسدد</button>
+                    <button type="button" data-filter="remaining" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">المتبقي</button>
                     <button type="button" data-filter="overdue" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">المتأخر</button>
                     <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">الكل</button>
                 </div>
@@ -188,9 +201,12 @@
                         <div class="text-[10px] text-slate-400">إطفاء الأصل بالدفعة</div>
                         <div id="principal-delta-label" class="font-semibold text-amber-300">0.00</div>
                     </div>
-                    <div class="text-left flex items-center justify-end">
-                        <button id="toggle-principal-col-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] font-semibold">
-                            إظهار الأصل
+                    <div class="text-left flex items-center justify-end gap-1.5">
+                        <button id="toggle-unpaid-fold-btn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-800 text-[11px] font-semibold">
+                            إظهار الباقي
+                        </button>
+                        <button id="toggle-principal-col-btn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-[11px] font-semibold">
+                            الأصل
                         </button>
                     </div>
                 </div>
@@ -254,7 +270,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, setDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
           apiKey: "AIzaSyAcSBoqPSwOADYTRN6a_CUkHbxzaC0VxBs",
@@ -272,7 +288,6 @@
         const TARGET_GOAL = 500000;
         const TOTAL_FINANCE_WITH_PROFIT = 456050.00;
         const SECRET_HASH = ["D", "d", "1", "6", "1", "6"];
-        const CONTRACT_START_DATE = new Date(2026, 11, 15);
         const MORTGAGE_END_DATE = new Date(2034, 5, 27);
         const RETIREMENT_APPROX_DATE = new Date(2034, 4, 23);
 
@@ -377,10 +392,11 @@
             { title: "المرحلة 5", from: 73, to: 90, range: "2033/01 → 2034/06" }
         ];
 
-        let currentPaidCount = 0;
-        let currentFilter = "remaining";
-        let showPrincipalCol = false;
+        let paidInstallmentNos = new Set();
         let paidDocs = [];
+        let currentFilter = "paid";
+        let unfoldUnpaid = false;
+        let showPrincipalCol = false;
         let isMutating = false;
         const connState = { savings: true, mortgage: true };
 
@@ -405,14 +421,13 @@
             return [y ? `${y}س` : "", m ? `${m}ش` : ""].filter(Boolean).join(" ") || "<1ش";
         }
 
-        function getScheduledPaidCount() {
+        function getOverdueInstallments() {
             const today = new Date(); today.setHours(0, 0, 0, 0);
-            return SCHEDULE.filter(r => parseDueDate(r.due) <= today).length;
+            return SCHEDULE.filter(r => !paidInstallmentNos.has(r.no) && parseDueDate(r.due) < today);
         }
 
-        function getOverdueInstallments(paidCount) {
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            return SCHEDULE.filter(r => r.no > paidCount && parseDueDate(r.due) < today);
+        function getNextUnpaidRow() {
+            return SCHEDULE.find(r => !paidInstallmentNos.has(r.no)) || null;
         }
 
         function verifyPin() {
@@ -423,7 +438,7 @@
         function refreshSyncStatus() {
             const ok = connState.savings && connState.mortgage;
             const b = el("sync-status");
-            b.textContent = ok ? "متصل" : "غير متصل";
+            b.textContent = ok ? "مزامنة السحابة" : "انقطاع المزامنة";
             b.className = ok
                 ? "text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-semibold border border-emerald-800"
                 : "text-[10px] px-2 py-0.5 rounded-md bg-rose-950 text-rose-200 font-semibold border border-rose-800";
@@ -431,8 +446,9 @@
 
         function setMutating(busy) {
             isMutating = busy;
-            el("pay-installment-btn").disabled = busy || currentPaidCount >= 90;
-            el("undo-installment-btn").disabled = busy || currentPaidCount === 0;
+            const nextRow = getNextUnpaidRow();
+            el("pay-installment-btn").disabled = busy || !nextRow;
+            el("undo-installment-btn").disabled = busy || paidInstallmentNos.size === 0;
             el("sync-scheduled-btn").disabled = busy;
             const submitBtn = el("saving-form").querySelector('button[type="submit"]');
             if (submitBtn) submitBtn.disabled = busy;
@@ -470,10 +486,15 @@
             });
         });
 
+        el("toggle-unpaid-fold-btn").addEventListener("click", () => {
+            unfoldUnpaid = !unfoldUnpaid;
+            renderScheduleTable();
+        });
+
         el("toggle-principal-col-btn").addEventListener("click", () => {
             showPrincipalCol = !showPrincipalCol;
             el("th-principal").classList.toggle("hidden", !showPrincipalCol);
-            el("toggle-principal-col-btn").textContent = showPrincipalCol ? "إخفاء الأصل" : "إظهار الأصل";
+            el("toggle-principal-col-btn").textContent = showPrincipalCol ? "إخفاء الأصل" : "الأصل";
             renderScheduleTable();
         });
 
@@ -494,6 +515,7 @@
         document.querySelectorAll(".filter-btn").forEach(btn => {
             btn.addEventListener("click", () => {
                 currentFilter = btn.dataset.filter;
+                unfoldUnpaid = currentFilter !== "paid";
                 document.querySelectorAll(".filter-btn").forEach(b => {
                     b.className = b.dataset.filter === currentFilter
                         ? "filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white"
@@ -505,7 +527,7 @@
 
         el("export-csv-btn").addEventListener("click", () => {
             const lines = ["Installment,DueDate,RemainingPrincipal,Amount,Status"];
-            SCHEDULE.forEach(r => lines.push([r.no, r.due, r.outstanding, r.amount, r.no <= currentPaidCount ? "Paid" : "Pending"].join(",")));
+            SCHEDULE.forEach(r => lines.push([r.no, r.due, r.outstanding, r.amount, paidInstallmentNos.has(r.no) ? "Paid" : "Pending"].join(",")));
             const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -516,13 +538,13 @@
         function renderContractDrawerDetails() {
             el("info-stages").innerHTML = STAGES.map(s => {
                 const rows = SCHEDULE.slice(s.from - 1, s.to);
-                const paid = rows.filter(r => r.no <= currentPaidCount).length;
+                const paid = rows.filter(r => paidInstallmentNos.has(r.no)).length;
                 return `<div class="bg-[#060b14] border border-slate-800 rounded-lg px-3 py-1.5 flex justify-between"><span>${s.title} · ${s.range}</span><span class="font-semibold text-emerald-300">${paid}/${rows.length}</span></div>`;
             }).join("");
 
-            const paidRows = SCHEDULE.slice(0, currentPaidCount);
+            const paidRows = SCHEDULE.filter(r => paidInstallmentNos.has(r.no));
             if (!paidRows.length) {
-                el("info-years").innerHTML = `<div class="bg-[#060b14] border border-slate-800 rounded-lg p-2 text-slate-400 text-center">0</div>`;
+                el("info-years").innerHTML = `<div class="bg-[#060b14] border border-slate-800 rounded-lg p-2 text-slate-400 text-center">لا توجد أقساط مسددة بعد</div>`;
             } else {
                 const byYear = {};
                 paidRows.forEach(r => { const y = r.due.split("-")[2]; byYear[y] = (byYear[y] || 0) + r.amount; });
@@ -532,25 +554,32 @@
 
         function renderScheduleTable() {
             const today = new Date(); today.setHours(0, 0, 0, 0);
-            const nextNo = currentPaidCount < 90 ? currentPaidCount + 1 : -1;
+            const nextRow = getNextUnpaidRow();
+            const nextNo = nextRow ? nextRow.no : -1;
             const colSpan = showPrincipalCol ? 5 : 4;
 
-            const rows = SCHEDULE.filter(row => {
-                const isPaid = row.no <= currentPaidCount;
+            const unpaidCount = 90 - paidInstallmentNos.size;
+            el("toggle-unpaid-fold-btn").textContent = unfoldUnpaid ? "طي الباقي" : `إظهار الباقي (${unpaidCount})`;
+
+            let rows = SCHEDULE.filter(row => {
+                const isPaid = paidInstallmentNos.has(row.no);
                 const isOverdue = !isPaid && parseDueDate(row.due) < today;
+                if (currentFilter === "paid") return unfoldUnpaid ? true : isPaid;
                 if (currentFilter === "remaining") return !isPaid;
-                if (currentFilter === "paid") return isPaid;
                 if (currentFilter === "overdue") return isOverdue;
                 return true;
             });
 
             if (!rows.length) {
-                el("schedule-table-body").innerHTML = `<tr><td colspan="${colSpan}" class="py-5 px-3 text-center text-slate-400">—</td></tr>`;
+                const msg = currentFilter === "paid" && !unfoldUnpaid
+                    ? "لا توجد أقساط مسددة بعد — اضغط «إظهار الباقي» لعرض الجدول."
+                    : "لا توجد نتائج مطابقة.";
+                el("schedule-table-body").innerHTML = `<tr><td colspan="${colSpan}" class="py-5 px-3 text-center text-slate-400">${msg}</td></tr>`;
                 return;
             }
 
             el("schedule-table-body").innerHTML = rows.map(row => {
-                const isPaid = row.no <= currentPaidCount;
+                const isPaid = paidInstallmentNos.has(row.no);
                 const isOverdue = !isPaid && parseDueDate(row.due) < today;
                 const isNext = row.no === nextNo && !isOverdue;
 
@@ -586,34 +615,41 @@
             }).join("");
         }
 
-        function renderSchedule(paidCount) {
-            currentPaidCount = Math.min(90, Math.max(0, paidCount));
-            const scheduledCount = getScheduledPaidCount();
-            const leftCount = 90 - currentPaidCount;
-            const pct = (currentPaidCount / 90) * 100;
-            const nextRow = SCHEDULE[Math.min(currentPaidCount, 89)];
-            const lastPaidRow = currentPaidCount > 0 ? SCHEDULE[currentPaidCount - 1] : null;
+        function renderSchedule() {
+            const paidCount = paidInstallmentNos.size;
+            const leftCount = 90 - paidCount;
+            const pct = (paidCount / 90) * 100;
+            const nextRow = getNextUnpaidRow();
+
+            const paidNosSorted = [...paidInstallmentNos].sort((a, b) => a - b);
+            const lastPaidNo = paidNosSorted.length ? paidNosSorted[paidNosSorted.length - 1] : 0;
+            const lastPaidRow = lastPaidNo > 0 ? SCHEDULE[lastPaidNo - 1] : null;
             const principalRemaining = lastPaidRow ? lastPaidRow.outstanding : SCHEDULE[0].outstanding;
-            const prevPrincipal = currentPaidCount > 1 ? SCHEDULE[currentPaidCount - 2].outstanding : SCHEDULE[0].outstanding;
+            const prevPrincipal = lastPaidNo > 1 ? SCHEDULE[lastPaidNo - 2].outstanding : SCHEDULE[0].outstanding;
             const principalDelta = lastPaidRow ? Math.max(0, prevPrincipal - lastPaidRow.outstanding) : 0;
-            const paidSum = SCHEDULE.slice(0, currentPaidCount).reduce((acc, r) => acc + r.amount, 0);
+
+            const paidSum = SCHEDULE.filter(r => paidInstallmentNos.has(r.no)).reduce((acc, r) => acc + r.amount, 0);
             const remainingWithProfit = Math.max(0, TOTAL_FINANCE_WITH_PROFIT - paidSum);
 
-            const stageObj = STAGES.find(s => nextRow.no >= s.from && nextRow.no <= s.to) || STAGES[STAGES.length - 1];
-            el("current-stage-label").textContent = currentPaidCount >= 90 ? "مكتمل" : stageObj.title;
-            el("principal-delta-label").textContent = currentPaidCount > 0 ? `-${fmt(principalDelta)}` : "0.00";
+            const stageObj = nextRow
+                ? (STAGES.find(s => nextRow.no >= s.from && nextRow.no <= s.to) || STAGES[STAGES.length - 1])
+                : null;
 
-            el("scheduled-compare-badge").textContent = `${currentPaidCount} / 90`;
-            el("next-installment-badge").textContent = currentPaidCount >= 90 ? "مكتمل" : `#${nextRow.no}`;
+            el("current-stage-label").textContent = stageObj ? stageObj.title : "مكتمل";
+            el("principal-delta-label").textContent = lastPaidRow ? `-${fmt(principalDelta)}` : "0.00";
+
+            el("scheduled-compare-badge").textContent = `${paidCount} / 90`;
+            el("next-installment-badge").textContent = nextRow ? `#${nextRow.no}` : "مكتمل";
             el("mortgage-progress-text").textContent = `${pct.toFixed(1)}%`;
             el("mortgage-remaining-label").textContent = `باقي ${leftCount}`;
             el("mortgage-progress-bar").style.width = `${pct.toFixed(1)}%`;
-            el("next-amount").textContent = currentPaidCount >= 90 ? "0.00" : fmt(nextRow.amount);
-            el("principal-remaining").textContent = currentPaidCount >= 90 ? "0.00" : fmt(principalRemaining);
+            el("next-amount").textContent = nextRow ? fmt(nextRow.amount) : "0.00";
+            el("principal-remaining").textContent = nextRow ? fmt(principalRemaining) : "0.00";
             el("total-remaining-with-profit").textContent = fmt(remainingWithProfit);
+            el("paid-sum-with-profit").textContent = `${fmt(paidSum)} ر.س`;
 
-            const overdueRows = getOverdueInstallments(currentPaidCount);
-            const hasOverdue = currentPaidCount < 90 && overdueRows.length > 0;
+            const overdueRows = getOverdueInstallments();
+            const hasOverdue = overdueRows.length > 0;
             el("overdue-alert").classList.toggle("hidden", !hasOverdue);
             if (hasOverdue) {
                 el("overdue-count-badge").textContent = `${overdueRows.length}`;
@@ -621,28 +657,80 @@
             }
 
             if (!isMutating) {
-                el("pay-installment-btn").disabled = currentPaidCount >= 90;
-                el("undo-installment-btn").disabled = currentPaidCount === 0;
+                el("pay-installment-btn").disabled = !nextRow;
+                el("undo-installment-btn").disabled = paidCount === 0;
             }
 
             renderContractDrawerDetails();
             renderScheduleTable();
         }
 
+        function openUndoPicker() {
+            const list = el("undo-installments-list");
+            const paidRows = SCHEDULE.filter(r => paidInstallmentNos.has(r.no)).sort((a, b) => b.no - a.no);
+            if (!paidRows.length) {
+                list.innerHTML = `<div class="text-slate-400 text-center py-2">لا توجد أقساط مسددة للتراجع عنها.</div>`;
+            } else {
+                list.innerHTML = paidRows.map(r => {
+                    const matchingDocs = paidDocs.filter(d => Number(d.installmentNo) === r.no);
+                    const docIds = matchingDocs.length ? matchingDocs.map(d => d.id).join(",") : String(r.no);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-[#060b14] border border-slate-800 rounded-lg px-3 py-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-emerald-300">قسط #${r.no}</span>
+                                <span class="text-slate-400">${r.due}</span>
+                                <span class="font-semibold text-white">${fmt(r.amount)} ر.س</span>
+                            </div>
+                            <button type="button" data-undo-no="${r.no}" data-doc-ids="${escapeHtml(docIds)}" class="undo-pick-btn px-2.5 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700 font-semibold">
+                                تراجع
+                            </button>
+                        </div>`;
+                }).join("");
+
+                list.querySelectorAll(".undo-pick-btn").forEach(btn => {
+                    btn.addEventListener("click", async () => {
+                        if (isMutating) return;
+                        const no = Number(btn.dataset.undoNo);
+                        if (!verifyPin() || !confirm(`تأكيد التراجع عن القسط #${no} وحذفه من قاعدة البيانات؟`)) return;
+                        setMutating(true);
+                        try {
+                            const ids = (btn.dataset.docIds || "").split(",").filter(Boolean);
+                            const idSet = new Set([...ids, String(no)]);
+                            for (const id of idSet) {
+                                await deleteDoc(doc(db, "mortgage_payments", id)).catch(() => {});
+                            }
+                            el("undo-picker-modal").classList.add("hidden");
+                        } catch (err) {
+                            alert("تعذر التراجع عن القسط: " + (err?.message || err));
+                        } finally {
+                            setMutating(false);
+                        }
+                    });
+                });
+            }
+            el("undo-picker-modal").classList.remove("hidden");
+        }
+
+        el("undo-installment-btn").addEventListener("click", openUndoPicker);
+        el("close-undo-picker-btn").addEventListener("click", () => el("undo-picker-modal").classList.add("hidden"));
+
         el("sync-scheduled-btn").addEventListener("click", async () => {
             if (isMutating) return;
-            const scheduledCount = getScheduledPaidCount();
-            if (scheduledCount <= currentPaidCount || !verifyPin()) return;
+            const overdue = getOverdueInstallments();
+            if (!overdue.length || !verifyPin()) return;
             setMutating(true);
             try {
-                const existingNos = new Set(paidDocs.map(d => Number(d.installmentNo)).filter(Boolean));
-                for (const row of SCHEDULE.slice(currentPaidCount, scheduledCount)) {
-                    if (existingNos.has(row.no)) continue;
-                    await addDoc(collection(db, "mortgage_payments"), {
-                        installmentNo: row.no, amount: row.amount, autoMatched: true,
-                        createdAt: serverTimestamp(), date: new Date().toLocaleDateString("ar-SA")
+                for (const row of overdue) {
+                    await setDoc(doc(db, "mortgage_payments", String(row.no)), {
+                        installmentNo: row.no,
+                        amount: row.amount,
+                        autoMatched: true,
+                        createdAt: serverTimestamp(),
+                        date: new Date().toLocaleDateString("ar-SA")
                     });
                 }
+            } catch (err) {
+                alert("تعذر اعتماد الأقساط المستحقة: " + (err?.message || err));
             } finally {
                 setMutating(false);
             }
@@ -670,6 +758,8 @@
                 });
                 el("saving-form").reset();
                 el("form-container").classList.add("hidden");
+            } catch (err) {
+                alert("تعذر حفظ الحركة: " + (err?.message || err));
             } finally {
                 setMutating(false);
             }
@@ -701,9 +791,10 @@
             tbody.replaceChildren(frag);
             tbody.querySelectorAll(".del-saving").forEach(btn => btn.addEventListener("click", async () => {
                 if (isMutating) return;
-                if (verifyPin() && confirm("حذف؟")) {
+                if (verifyPin() && confirm("حذف هذه الحركة من قاعدة البيانات؟")) {
                     setMutating(true);
                     try { await deleteDoc(doc(db, "savings", btn.dataset.del)); }
+                    catch (err) { alert("تعذر الحذف: " + (err?.message || err)); }
                     finally { setMutating(false); }
                 }
             }));
@@ -720,38 +811,37 @@
         });
 
         el("pay-installment-btn").addEventListener("click", async () => {
-            if (isMutating || currentPaidCount >= 90 || !verifyPin()) return;
-            const row = SCHEDULE[currentPaidCount];
+            const row = getNextUnpaidRow();
+            if (isMutating || !row || !verifyPin()) return;
             setMutating(true);
             try {
-                await addDoc(collection(db, "mortgage_payments"), {
-                    installmentNo: row.no, amount: row.amount, createdAt: serverTimestamp(), date: new Date().toLocaleDateString("ar-SA")
+                await setDoc(doc(db, "mortgage_payments", String(row.no)), {
+                    installmentNo: row.no,
+                    amount: row.amount,
+                    createdAt: serverTimestamp(),
+                    date: new Date().toLocaleDateString("ar-SA")
                 });
+            } catch (err) {
+                alert("تعذر اعتماد القسط: " + (err?.message || err));
             } finally {
                 setMutating(false);
             }
         });
 
-        el("undo-installment-btn").addEventListener("click", async () => {
-            if (isMutating || currentPaidCount === 0) return;
-            const sorted = [...paidDocs].sort((a, b) => (b.installmentNo || 0) - (a.installmentNo || 0));
-            const target = sorted[0];
-            if (!target || !verifyPin() || !confirm(`تراجع عن القسط #${target.installmentNo || currentPaidCount}؟`)) return;
-            setMutating(true);
-            try { await deleteDoc(doc(db, "mortgage_payments", target.id)); }
-            finally { setMutating(false); }
-        });
-
-        onSnapshot(query(collection(db, "mortgage_payments"), orderBy("createdAt", "desc")), (snap) => {
+        onSnapshot(collection(db, "mortgage_payments"), (snap) => {
             connState.mortgage = true;
             refreshSyncStatus();
             paidDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            const uniqueNos = new Set(
-                paidDocs
-                    .map(d => Number(d.installmentNo))
-                    .filter(n => Number.isInteger(n) && n >= 1 && n <= 90)
-            );
-            renderSchedule(uniqueNos.size || paidDocs.length);
+            const nextSet = new Set();
+            paidDocs.forEach(d => {
+                const n = Number(d.installmentNo || d.id);
+                if (Number.isInteger(n) && n >= 1 && n <= 90) nextSet.add(n);
+            });
+            paidInstallmentNos = nextSet;
+            renderSchedule();
+            if (!el("undo-picker-modal").classList.contains("hidden")) {
+                openUndoPicker();
+            }
         }, () => {
             connState.mortgage = false;
             refreshSyncStatus();
