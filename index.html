@@ -43,7 +43,7 @@
                 <span class="text-slate-700">·</span>
                 <span id="end-countdown" class="text-sky-300 font-semibold">...</span>
             </div>
-            <span id="sync-status" class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-semibold border border-emerald-800">مزامنة السحابة</span>
+            <span id="sync-status" class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-semibold border border-emerald-800">مزامنة </span>
         </header>
 
         <!-- تنبيه المستحق -->
@@ -126,6 +126,42 @@
                     <button id="undo-installment-btn" type="button" class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-rose-300 text-xs font-semibold border border-slate-700 transition disabled:opacity-40">تراجع عن قسط</button>
                 </div>
             </section>
+        </div>
+
+        <!-- زر مطوي: استنزاف الربح -->
+        <div class="surface overflow-hidden">
+            <button id="toggle-profit-curve-btn" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-bold text-slate-200 hover:bg-slate-800/60 transition">
+                <span>تحليل استنزاف الربح (الأصل مقابل الربح)</span>
+                <span id="profit-curve-arrow" class="text-[11px] text-amber-300">فتح ▾</span>
+            </button>
+
+            <div id="profit-curve-panel" class="hidden border-t border-slate-800 p-3.5 space-y-3 text-xs bg-[#060b14]">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">توزيع القسط القادم <strong id="pc-next-no" class="text-white">#1</strong></span>
+                    <span id="pc-ratio-badge" class="text-[10px] px-2 py-0.5 rounded-md bg-amber-950 text-amber-300 border border-amber-800 font-semibold">—</span>
+                </div>
+
+                <div class="w-full h-3 rounded-full overflow-hidden flex border border-slate-800">
+                    <div id="pc-principal-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 50%"></div>
+                    <div id="pc-profit-bar" class="h-full bg-rose-500 transition-all duration-500" style="width: 50%"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-[#0b1220] border border-slate-800 rounded-lg p-2">
+                        <div class="text-[10px] text-emerald-400 font-semibold">يذهب للأصل</div>
+                        <div id="pc-principal-amt" class="font-bold text-white mt-0.5">0.00</div>
+                    </div>
+                    <div class="bg-[#0b1220] border border-slate-800 rounded-lg p-2">
+                        <div class="text-[10px] text-rose-400 font-semibold">يذهب للربح</div>
+                        <div id="pc-profit-amt" class="font-bold text-white mt-0.5">0.00</div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+                    <div class="text-[10px] text-slate-400 font-semibold">متوسط نصيب الأصل مقابل الربح في كل مرحلة</div>
+                    <div id="pc-stages-list" class="space-y-1.5"></div>
+                </div>
+            </div>
         </div>
 
         <!-- نافذة اختيار القسط للتراجع عنه -->
@@ -438,7 +474,7 @@
         function refreshSyncStatus() {
             const ok = connState.savings && connState.mortgage;
             const b = el("sync-status");
-            b.textContent = ok ? "مزامنة السحابة" : "انقطاع المزامنة";
+            b.textContent = ok ? "مزامنة " : "انقطاع ";
             b.className = ok
                 ? "text-[10px] px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-300 font-semibold border border-emerald-800"
                 : "text-[10px] px-2 py-0.5 rounded-md bg-rose-950 text-rose-200 font-semibold border border-rose-800";
@@ -453,6 +489,57 @@
             const submitBtn = el("saving-form").querySelector('button[type="submit"]');
             if (submitBtn) submitBtn.disabled = busy;
         }
+
+        function getInstallmentSplit(row) {
+            const idx = row.no - 1;
+            const prevOutstanding = idx === 0
+                ? (row.outstanding + (SCHEDULE[0].outstanding - SCHEDULE[1].outstanding))
+                : SCHEDULE[idx - 1].outstanding;
+            const principalPart = Math.max(0, prevOutstanding - row.outstanding);
+            const profitPart = Math.max(0, row.amount - principalPart);
+            return { principalPart, profitPart };
+        }
+
+        function renderProfitCurve() {
+            const nextRow = getNextUnpaidRow() || SCHEDULE[SCHEDULE.length - 1];
+            const { principalPart, profitPart } = getInstallmentSplit(nextRow);
+            const pPct = (principalPart / nextRow.amount) * 100;
+            const rPct = 100 - pPct;
+
+            el("pc-next-no").textContent = `#${nextRow.no}`;
+            el("pc-ratio-badge").textContent = `أصل ${pPct.toFixed(0)}% · ربح ${rPct.toFixed(0)}%`;
+            el("pc-principal-bar").style.width = `${pPct.toFixed(1)}%`;
+            el("pc-profit-bar").style.width = `${rPct.toFixed(1)}%`;
+            el("pc-principal-amt").textContent = `${fmt(principalPart)} ر.س`;
+            el("pc-profit-amt").textContent = `${fmt(profitPart)} ر.س`;
+
+            el("pc-stages-list").innerHTML = STAGES.map(s => {
+                const rows = SCHEDULE.slice(s.from - 1, s.to);
+                const sumP = rows.reduce((a, r) => a + getInstallmentSplit(r).principalPart, 0);
+                const sumTotal = rows.reduce((a, r) => a + r.amount, 0);
+                const avgPPct = (sumP / sumTotal) * 100;
+                const avgRPct = 100 - avgPPct;
+                return `
+                    <div class="space-y-0.5">
+                        <div class="flex justify-between text-[10px]">
+                            <span class="text-slate-300 font-medium">${s.title} (${s.from}-${s.to})</span>
+                            <span>
+                                <strong class="text-emerald-400">أصل ${avgPPct.toFixed(0)}%</strong> ·
+                                <strong class="text-rose-400">ربح ${avgRPct.toFixed(0)}%</strong>
+                            </span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden flex bg-slate-900">
+                            <div class="h-full bg-emerald-500/85" style="width:${avgPPct.toFixed(1)}%"></div>
+                            <div class="h-full bg-rose-500/85" style="width:${avgRPct.toFixed(1)}%"></div>
+                        </div>
+                    </div>`;
+            }).join("");
+        }
+
+        el("toggle-profit-curve-btn").addEventListener("click", () => {
+            const isHidden = el("profit-curve-panel").classList.toggle("hidden");
+            el("profit-curve-arrow").textContent = isHidden ? "فتح ▾" : "طي ▴";
+        });
 
         (() => {
             const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -561,7 +648,7 @@
             const unpaidCount = 90 - paidInstallmentNos.size;
             el("toggle-unpaid-fold-btn").textContent = unfoldUnpaid ? "طي الباقي" : `إظهار الباقي (${unpaidCount})`;
 
-            let rows = SCHEDULE.filter(row => {
+            const rows = SCHEDULE.filter(row => {
                 const isPaid = paidInstallmentNos.has(row.no);
                 const isOverdue = !isPaid && parseDueDate(row.due) < today;
                 if (currentFilter === "paid") return unfoldUnpaid ? true : isPaid;
@@ -663,6 +750,7 @@
 
             renderContractDrawerDetails();
             renderScheduleTable();
+            renderProfitCurve();
         }
 
         function openUndoPicker() {
@@ -672,7 +760,7 @@
                 list.innerHTML = `<div class="text-slate-400 text-center py-2">لا توجد أقساط مسددة للتراجع عنها.</div>`;
             } else {
                 list.innerHTML = paidRows.map(r => {
-                    const matchingDocs = paidDocs.filter(d => Number(d.installmentNo) === r.no);
+                    const matchingDocs = paidDocs.filter(d => Number(d.installmentNo || d.id) === r.no);
                     const docIds = matchingDocs.length ? matchingDocs.map(d => d.id).join(",") : String(r.no);
                     return `
                         <div class="flex items-center justify-between gap-2 bg-[#060b14] border border-slate-800 rounded-lg px-3 py-2">
